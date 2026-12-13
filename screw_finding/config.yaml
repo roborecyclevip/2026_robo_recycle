@@ -1,0 +1,8 @@
+path: /Users/hesandi/vip-roborecycle/20_11_26 # absolute path to dataset
+test: ../20_11_26/images # relative path to test images
+train: ../20_11_26/images # relative path to training images
+val: ../20_11_26/images # relative path to validation images
+
+# classes
+names:
+  0: screw

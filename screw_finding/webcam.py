@@ -1,3 +1,11 @@
+"""
+These were initial files from our testing and development. Not currently in use at the moment
+These are just used to run the camera system - either in video or photo mode to test that the camera
+itself is connected and working.
+Please do not use for actual testing of bounding box accuracy. 
+"""
+
+
 import cv2
 from ultralytics import YOLO
 import numpy as np
@@ -38,9 +46,6 @@ def main():
     return real_coords
 
 
-'''
-
-'''
 def run_model(is_video: bool):
     model = YOLO("final_final.pt")
     cap = cv2.VideoCapture(0)
@@ -178,6 +183,7 @@ def find_center(x1, x2, y1, y2):
     center_y = math.ceil((y1 + y2) / 2)
 
     return (center_x, center_y)
+
 
 def calculate_distance(screw_centers):
     if not screw_centers:
