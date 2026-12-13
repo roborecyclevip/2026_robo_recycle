@@ -1,12 +1,12 @@
 # Camera calibration and screw coordinates
 
-[Hesandi’s original vision guide](https://github.com/roborecyclevip/2026_robo_recycle/blob/0f95b3200e0fca732dd8a1f8d60c42bf00aa2165/docs/vision_system_documentation.md) · [Root detector](../find_screws.py) · [Host reader](../unscrew_v2_helper.py) · [Fixture](mechanical/README.md) · [2026 development](HISTORY.md)
+[Hesandi’s vision guide](https://github.com/roborecyclevip/2026_robo_recycle/blob/0f95b3200e0fca732dd8a1f8d60c42bf00aa2165/docs/vision_system_documentation.md) · [Root detector](../find_screws.py) · [Host reader](../unscrew_v2_helper.py) · [Fixture](mechanical/README.md) · [2026 development](HISTORY.md)
 
-A correct bounding box can still produce the wrong gantry move. The camera reports pixels, the robot moves in millimetres and the markers must represent the screw-head plane. T3 W9 documented that mismatch. The final implementation estimates the mapping again for each job.
+At first we measured a fixed number of pixels per millimetre. We could draw a box around the right screw and still miss it with the bit. We now match three points in the image to three positions on the gantry.
 
 ## Which files belong together?
 
-The 13 December contribution reorganised vision while keeping the same two-stage positioning workflow. The author reported that this change had yet to reach the Pi. Check the revision on the actual host before running it. Do not mix the two layouts.
+Check which version is on the Pi. On 13 December we moved the weights to the root and split calibration into its own module. The Pi update was still pending at the time.
 
 | Checkout | Active weights relative to repository root | Where calibration runs |
 | --- | --- | --- |
@@ -17,11 +17,15 @@ In either layout the host uses `find_screws.py` at the root. `fake_hdd_model.pt`
 
 ## Reference plane
 
-The camera looks down at the secured drive. Three non-collinear dots on the levelled fixture define the mapping. A change in camera angle, dot height or working plane can change accuracy. The affine map compensates for translation, rotation, scale and shear. It does not correct lens distortion or general perspective.
+We put purple, blue and orange dots on the raised lid of the L-fixture, close to the height of the screw heads. With the gantry homed, we moved the bit over each dot and recorded the X and Y readings in [`DOTS_MM`](../screw_finding/calibration_transform.py). For example, the blue dot was at X 0.4, Y 8.9 on our gantry. These are the coordinates the machine reported in nominal millimetres.
+
+For each job the camera finds the same three dots. An affine transform maps pixels directly to gantry coordinates. This lets us work in the machine's own scale without assuming that a commanded millimetre is exactly a millimetre on the bed. It can't correct backlash, lens distortion or a difference in height between the dots and the screw heads.
+
+We mounted two LED bars inside the frame. [Term 2 Week 9, slide 7](https://docs.google.com/presentation/d/16FibIyra0AjRFnOSKgl6PECKPnvtcWgyq3no9XMqZy8/edit#slide=id.g3f970f3849b_0_26) links to rechargeable, dimmable strips (B0DDJCS3P5). The team discussed a Logitech C270 USB webcam in June. Check the labels on the camera and lights before ordering replacements.
 
 ![Example camera frame with calibration markers](../calibration_dots.jpg)
 
-| Colour | HSV lower → upper (OpenCV) | Accepted pixel x, y (inclusive) | Reference X, Y (mm) |
+| Colour | HSV lower → upper (OpenCV) | Accepted pixel x, y (inclusive) | Gantry X, Y (nominal mm) |
 | --- | --- | --- | --- |
 | Purple | (130, 50, 50) → (160, 255, 255) | 10–100, 150–230 | 0.4, 55.3 |
 | Blue | (90, 80, 60) → (128, 255, 255) | 10–100, 10–100 | 0.4, 8.9 |
@@ -42,6 +46,8 @@ The camera looks down at the secured drive. Three non-collinear dots on the leve
 Both images above are working snapshots, overwritten during captures. In the earlier `e7fbf3d` calibration image only two markers have green rings. The 13 December update replaced this example. Each colour can be accepted on a different frame, so inspect the per-colour medians in the console as well. The saved detection image is a frame overlay. The CSV reflects aggregation across accepted frames. A high count can include a false positive such as a plate screw, and the host has no upper workspace check here.
 
 ## Re-establishing calibration
+
+If you move a dot, change the fixture or shift the home switches, repeat the three gantry readings under supervision. Update `DOTS_MM` in the calibration module for this checkout. Editing the duplicate table in the root detector alone has no effect. If you move only the camera, check the pixel windows first.
 
 With motion isolated, check the drive is seated against the same faces, the pole cannot twist, all three markers are visible and the lid matches the screw plane. Keep the same camera resolution and check that detected centres land within the table windows. Compare several independently measured screw or test points across the plane. Record commanded and observed X/Y and repeat after homing. A uniform shift suggests a datum or tool offset. Errors that vary across the frame warrant checking scale, tilt, height and distortion. Check gantry repeatability separately before modifying the transform.
 
@@ -66,4 +72,4 @@ The script expects `final_final_copy.pt` and a relative `config.yaml`. The [shar
 
 ## Future work
 
-[Hesandi’s original recommendations](https://github.com/roborecyclevip/2026_robo_recycle/blob/0f95b3200e0fca732dd8a1f8d60c42bf00aa2165/docs/vision_system_documentation.md#future-work) cover chessboard calibration, a sharper low-distortion camera, a repeatable camera mount and Hough-circle tuning. The final runtime uses the three-marker transform. Compare changes at the centre and edges of the image using the same independently measured points. Keep the model hash, annotation format, split, lighting, camera configuration and performance on each real or mock drive with any replacement model.
+[Hesandi’s recommendations](https://github.com/roborecyclevip/2026_robo_recycle/blob/0f95b3200e0fca732dd8a1f8d60c42bf00aa2165/docs/vision_system_documentation.md#future-work) cover chessboard calibration, a sharper low-distortion camera, a repeatable camera mount and Hough-circle tuning. The final runtime uses the three-marker transform. Compare changes at the centre and edges of the image using the same independently measured points. Keep the model hash, annotation format, split, lighting, camera configuration and performance on each real or mock drive with any replacement model.

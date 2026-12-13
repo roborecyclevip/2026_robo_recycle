@@ -1,6 +1,6 @@
 # Stationary probe and final firmware behaviour
 
-[Experiment and logs](testing/README.md) · [Wiring](COMPONENTS_AND_WIRING.md) · [Operator flow](SYSTEM_FLOWCHART.md) · [Sachin’s original 10 December sensor notes](Current_Sensor_Documentation.md)
+[Experiment and logs](testing/README.md) · [Wiring](COMPONENTS_AND_WIRING.md) · [Operator flow](SYSTEM_FLOWCHART.md) · [Sachin’s sensor notes](Current_Sensor_Documentation.md)
 
 Sachin investigated whether the spindle draws more current when the bit contacts a screw. Additional load can increase current and reduce RPM. Contact with the casing, runout and a jam can also cause those changes. The final stationary probe reports **possible engagement** and requires the operator to verify seating.
 
@@ -43,4 +43,4 @@ These are theoretical calibration points. Compare aligned contact, lateral rubbi
 | `unscrew_v2_probe.py` | Two stationary checks, then explicit confirmation. The helper uses a 10 s result deadline per check. |
 | `UNSCREW_ENGAGE` | Standalone descending firmware experiment with an approach 20 mm above the target, a baseline, a 500 ms pause, restart and bounded descent. It can stop early and report the stopped Z. Neither final Python launcher invokes it. |
 
-The original notes describe a prepared integration with other prompts, direction changes and timeout values. Use the [serial reference](SERIAL_PROTOCOL.md) for the final revision. Timing and thresholds are implementation details. Reliable separation of seated and misaligned cases still requires labelled trials.
+The 10 December notes describe different prompts, direction changes and timeout values. Use the [serial reference](SERIAL_PROTOCOL.md) for the final revision. Timing and thresholds are implementation details. Reliable separation of seated and misaligned cases still requires labelled trials.

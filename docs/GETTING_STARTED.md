@@ -6,7 +6,7 @@
 
 **A reset can move the machine.** Opening a serial connection or completing an upload can reset the Mega. Its startup sequence attempts to home if all three switches read HIGH. The operator does not get a confirmation prompt first. Use the lab’s supervised isolation procedure and verify how to cut motor power independently before connecting or resetting. Keep the travel path clear of hands, tools, loose leads, clothing and workpieces.
 
-The setup below describes the software used in 2026. The repository does not establish safe physical limits, supply wiring or a tested emergency stop. Resolve the [pre-power questions](HANDOVER.md) first. A terminal interrupt, USB disconnect or `BRAKE` command cannot be relied on to stop all motion.
+We unplugged the gantry supply during gantry faults in 2026. Check [power isolation and the unlabelled wiring](COMPONENTS_AND_WIRING.md) with the lab supervisor. A terminal interrupt, USB disconnect or `BRAKE` command cannot be relied on to stop all motion.
 
 ## 1. Prepare the host offline
 
@@ -32,7 +32,7 @@ The imports check dependencies without opening the robot. Avoid importing `unscr
 
 ## 2. Prepare the firmware
 
-Open [main.ino](../System%20Integration/main/main.ino) in Arduino IDE with the other sketch files in place. Select Arduino Mega 2560 (ATmega2560). The setup script targets AVR core 1.8.8, HX711 Arduino Library 0.7.5, Stepper and MultiStepperLite 1.2.0. The legacy HX711 include is still compiled. To build without uploading, use Verify in the IDE or a host-compatible Arduino CLI with these libraries installed.
+Open [main.ino](../System%20Integration/main/main.ino) in Arduino IDE with the other sketch files in place. Select Arduino Mega 2560 (ATmega2560). The setup script targets AVR core 1.8.8, HX711 Arduino Library 0.7.5, Stepper and MultiStepperLite 1.2.0. The [load cell and its wiring are disconnected](HANDOVER.md#load-cell-and-startup), but the sketch still needs the HX711 library and calls tare on startup. To build without uploading, use Verify in the IDE or a host-compatible Arduino CLI with these libraries installed.
 
 ```sh
 arduino-cli compile --fqbn arduino:avr:mega "System Integration/main"
@@ -63,4 +63,5 @@ With the motion controller disconnected, inspect the fixture and dot layout agai
 | Correct boxes but misplaced tool | Separate image mapping from home drift and tool runout. Check independent points on the screw plane. Never add the unused offsets a second time. |
 | Program waits indefinitely | Inspect the last serial command and exact reply. Ordinary commands have no overall deadline. Use the lab stop procedure if motion is uncertain. |
 | Probe rejects a screw | Record the status and inspect seating, baseline and clearance. The script raises an exception without an automatic retreat. |
+| Empty bit at the magnet | Check the lid, bed and collector. [Screws can fall off in transit](HANDOVER.md#screws-falling-off-the-bit). |
 | Touch input fails | Follow the [display guide](ULTIMAKER_S5_TOUCHSCREEN.md) for HDMI DDC, device binding and startup service checks. |

@@ -1,6 +1,6 @@
 # R² · Robo-Re-Cycle — Automated Screw Removal
 
-[Open the original A0 poster (PDF, 3.9 MiB)](VIP_Poster_Robo-re-cycle.pdf) · [Final workflow](../SYSTEM_FLOWCHART.md) · [2026 handover](../HANDOVER.md)
+[Open the A0 poster (PDF, 3.9 MiB)](VIP_Poster_Robo-re-cycle.pdf) · [Final workflow](../SYSTEM_FLOWCHART.md) · [2026 handover](../HANDOVER.md)
 
 **UNSW VIP · Education Festival · 2 November 2026**
 
@@ -10,7 +10,7 @@ Hesandi Kariyawasam, Katherine Ong, Mahika Mitra, Malisha Octian, Sachin Mohanba
 
 ## Reading the poster alongside the final build
 
-The PDF preserves the team’s submitted Canva export. Use it to identify the parts and see how they fit together. The notes below reflect the changes the team made after the festival.
+The later assembly used a [brass chuck and two external springs](../mechanical/README.md#brass-chuck-and-springs). You can see them moving in the [18 November test](../testing/README.md#hdd-trial).
 
 | Find on the poster | Follow through to the handover |
 | --- | --- |

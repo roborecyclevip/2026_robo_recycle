@@ -1,6 +1,6 @@
 # 2026 mechanical reports, CAD and CAM
 
-Use the [illustrated Markdown guide](../docs/mechanical/README.md) for the maintained handover. These source reports preserve the authors’ figures, process notes and original spelling.
+Katherine Ong and Malisha Octian documented the fixture and toe clamps. See the [assembly photos and drawings](../docs/mechanical/README.md) for how they fit on the gantry.
 
 - [L-fixture and plate drilling](Fixture%20and%20Plate%20Drilling%20Documentation.pdf)
 - [Toe clamp design and prototyping](Toe%20Clamps%20Documenttaion.pdf)

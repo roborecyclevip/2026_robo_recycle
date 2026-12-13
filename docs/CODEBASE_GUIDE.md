@@ -30,7 +30,7 @@ Keep the host scripts in the root. Python resolves adjacent modules there, but t
 | [web_cam_7_oct_photos_of_hdd](../web_cam_7_oct_photos_of_hdd/) | 40 October image files. Keep as observations from the earlier camera arrangement. |
 | [18th-nov-photos](../18th-nov-photos/) | 80 November image files. Check the source and labels before treating these as a training split. |
 | [3d models](../3d%20models/README.md) | S5 carriage assembly diagram, printable parts and fit coupons. These are tool supports, not HDD toe clamps. |
-| [Mechanical Documentation](../Mechanical%20Documentation/README.md) | Original reports, SolidWorks L-fixture prototype, Fusion fixture CAM assembly and toe-clamp jaw. The [mechanical guide](mechanical/README.md) holds the editable explanation. |
+| [Mechanical Documentation](../Mechanical%20Documentation/README.md) | Machining reports, SolidWorks L-fixture prototype, Fusion fixture CAM assembly and toe-clamp jaw. The [mechanical guide](mechanical/README.md) shows the parts on the machine. |
 | [Test files](../Test%20files/) | Hardware sketches, host experiments and legacy captures. Some programs move the machine. |
 | [Test files/Encoder](../Test%20files/Encoder/) | Standalone spindle encoder sketch. |
 | [Test files/motorControl](../Test%20files/motorControl/) | Inherited motor bench sketch and local DC driver copy. Unchanged since the original import. Excluded from the integrated build. |
@@ -40,13 +40,14 @@ Keep the host scripts in the root. Python resolves adjacent modules there, but t
 | [stubs](../tests/engagement/stubs/) and [stubs/util](../tests/engagement/stubs/util/) | Arduino, Stepper and atomic-operation stand-ins used by native tests only. |
 | [docs](README.md) | Current guides plus [mechanics](mechanical/README.md), [testing](testing/README.md) and [weekly history](HISTORY.md). |
 | [docs/mechanical/carriage](mechanical/carriage/README.md) | Annotated measurements of the old housing and two videos explaining the change to independent bearing clamps. |
-| [docs/poster](poster/README.md) | Original Education Festival PDF, preview and notes on changes since 2 November. |
+| [docs/slides](slides/README.md) | Weekly presentations, accuracy test plan and progress review. |
+| [docs/poster](poster/README.md) | Education Festival poster, preview and notes on changes since 2 November. |
 | [docs/images](images/) | [Mechanical drawings and photos](images/mechanical/) from the reports and [experiment slides](images/testing/) from T2 and T3. |
 | [docs/archive](archive/), [2026-10](archive/2026-10/README.md) and [images](archive/2026-10/images/) | October overview, flowchart and images retained to explain earlier design decisions. Superseded operating values. |
 
 ## Vision directory changes
 
-[Hesandi’s original documentation](https://github.com/roborecyclevip/2026_robo_recycle/blob/0f95b3200e0fca732dd8a1f8d60c42bf00aa2165/docs/vision_system_documentation.md) explains the reorganisation. The 13 December files below are linked at the reviewed GitHub revision so the references still work from an older checkout.
+[Hesandi’s vision guide](https://github.com/roborecyclevip/2026_robo_recycle/blob/0f95b3200e0fca732dd8a1f8d60c42bf00aa2165/docs/vision_system_documentation.md) explains the reorganisation. These links point to the 13 December revision.
 
 | File in `screw_finding/` | Purpose |
 | --- | --- |

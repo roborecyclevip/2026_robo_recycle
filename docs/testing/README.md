@@ -2,7 +2,15 @@
 
 [Weekly sources](../HISTORY.md) · [Physical scripts](../../Test%20files/Tests/README.md) · [Probe implementation](../PROBE.md)
 
-Two investigations have substantial records. The other checks below were integration observations or simulations. A file containing a proposed test does not establish that anyone ran it.
+## HDD trial
+
+[Watch the 18 November trial on a real HDD (MP4, 22 seconds, silent)](media/hdd-trial-2026-11-18.mp4)
+
+Watch the middle screw along the front edge of the drive. The chuck turns, the bit lifts away and the carriage moves right to the magnet. The clip shows the motion clearly. It doesn't show exactly when the screw comes free or where it ends up.
+
+We had trouble [keeping loose screws on the bit](../HANDOVER.md#screws-falling-off-the-bit). For each trial, check the lid and the collection point separately. A screw that came free but stayed on the lid counts as loosened and uncollected.
+
+We also used a real HDD at the final presentation. The [M6 mock drive](../mechanical/README.md#test-drive) was a separate test piece.
 
 ## 1. Gantry positioning and repeatability
 
@@ -83,7 +91,7 @@ These files lack synchronised RPM, elapsed time and labelled contact instants. T
 
 For new trials retain raw scope traces and [LOGDRILL](../SERIAL_PROTOCOL.md) output. Record tool, workpiece, speed, polarity, supply, free-spin baseline, contact event, operator assessment and actual seating. Compare false detections and missed detections for aligned and deliberately offset cases under supervised test conditions. The [stationary detector](../PROBE.md) uses an 80 mA change plus a speed drop. That is an experimental rule, not a measured minimum.
 
-## Other evidence and software checks
+## Other lab observations and software checks
 
 - The clamped prototype held during manual loosening. The final aluminium parts and the mock drive need separate performance records.
 - The vision team saw correct boxes with inaccurate converted positions. Check [independent landmarks](../VISION.md) before tuning the detector.
@@ -103,4 +111,4 @@ The handover check passed detection, flow, and encoder/cooperative-Z simulations
 
 | Run and date | Revision and hardware | Workpiece and target | Settings and reference | Observation and operator action | Outcome and raw data |
 | --- | --- | --- | --- | --- | --- |
-| Assign an ID | Host, firmware, tool and fixture | Real or mock, screw type, XY | Home, Z, speed, lighting, scale | Offset, probe status, seating and retries | Removed, retained, released, skipped or aborted, plus file link |
+| Assign an ID | Host, firmware, tool and fixture | Real or mock, screw type, XY | Home, Z, speed, lighting, scale | Offset, probe status, seating and retries | Came free? Stayed on bit? Reached collector? Record where it landed, skips or aborts, and file link |

@@ -1,70 +1,40 @@
 # 2026 handover
 
-[Project index](../README.md) · [2026 poster and final changes](poster/README.md) · [Weekly evidence](HISTORY.md) · [Next investigations](../ROADMAP.md)
+[Lab setup](GETTING_STARTED.md) · [Pin map](COMPONENTS_AND_WIRING.md) · [Slides](slides/README.md) · [Future work](../ROADMAP.md)
 
-The key dependency is registration. The L-fixture locates the drive, the toe clamps resist movement, the three dots establish the image-to-machine transform and the homed gantry carries the tool to that location. Moving a switch, camera, lid, bed or spindle can invalidate the relationship even if every component still works independently.
+We used a real hard drive on presentation day. Sachin also made a [printed drive with M6 inserts](mechanical/README.md#test-drive) for testing. Its larger screw heads made it easier to line up the bit.
 
-## What the team left
+The camera usually got us close. The last part of alignment still took an operator. Both Python launchers let you adjust X, Y and Z at two heights. The second move keeps your X and Y corrections but sets a new Z. See [what happens after you enter DONE](SYSTEM_FLOWCHART.md).
 
-| Subsystem | Evidence from 2026 | Where confidence ends |
-| --- | --- | --- |
-| Workholding | A manual unscrewing trial held the drive in the prototype. The team finished machining aluminium toe clamps in T3. | The slot permits about 30 mm adjustment. Other drive sizes and final clamp loads need checking. |
-| Motion | The Mega homes Z, X, Y and drives three axes. The team corrected swapped end-stop assignments and changed the step calibration. | The [only scan](testing/README.md#july-marking-trial) covered a narrow grid. The team did not repeat it after shortening the screwdriver to reduce tip error from tilt. Final accuracy and repeatability remain unmeasured. |
-| Vision | The team observed correct boxes with inaccurate millimetres. Final code uses three coloured reference points, circle refinement and multi-frame medians. | Detection count varies. The final model’s accuracy on other drives and the M6 mock-up is unknown. |
-| Tool head | The team printed a tighter carriage and reported about 0.07 mm runout after adjusting a coupling. | Measurement location, final installed parts and compliance travel need recording. |
-| Sensing | The [scope photos](testing/README.md#oscilloscope-readings) show a 96 mA gap between the reported free and contact extremes. Firmware checks RPM and current. | Drag or a misaligned tip can look like engagement. No validated success rate. |
-| Removal | Python aligns, asks for confirmation, steps the tool upwards and visits the magnet. | A completed loop can include skipped screws. No count of successful, unassisted real-HDD removals was recovered. |
-| Display | Pi desktop and touch worked on the S5 display on 3 November. | A fresh boot and a dedicated robot UI are separate issues. |
+## Before powering up
 
-## Why there are manual movement prompts
+**The Mega can start homing on reset, including when you open a serial connection.** In 2026 we unplugged the gantry supply if the gantry malfunctioned. We didn't verify that this stopped the spindle or isolated the whole machine. Agree on a stop procedure with the lab supervisor before connecting anything.
 
-The team deliberately split positioning into an automatic move to the vision target and operator microadjustments close to the screw. Both launchers prompt at two heights. The operator can nudge all three axes. Corrected XY carries forward for that screw, while the next stage sets its own Z. The [worked example](SYSTEM_FLOWCHART.md) shows what happens after `DONE`. These prompts are independent of the removed force sensor.
+We left the wires unlabelled. The rails and end stops are visible on the frame. The [poster](poster/README.md) shows the general layout. We fitted the switches where they cleared the moving parts and didn't record precise offsets. Trace the leads against the [pin map](COMPONENTS_AND_WIRING.md#controller-signals) before relying on the home position.
 
-## The load cell was removed from the machine
+### Load cell and startup
 
-Keep the legacy implementation visible when tracing startup or building firmware.
+We disconnected the load cell and its wiring. The [Mega sketch](../System%20Integration/main/main.ino) still calls [Loadcell_Init()](../System%20Integration/main/Loadcell.cpp) before reporting the switch states. That function calls `tare()` on the HX711. If startup stalls before the first switch report, check the flashed sketch and whether the amplifier is still connected.
 
-- [Loadcell.h](../System%20Integration/main/Loadcell.h) still includes HX711. [Loadcell.cpp](../System%20Integration/main/Loadcell.cpp) initialises it, sets a scale and calls `tare()`. [setup()](../System%20Integration/main/main.ino) calls that before checking end stops. Inspect the installed amplifier and library if startup stops before the initial switch report. The physical state of the HX711 board is unconfirmed.
-- `LOAD` still requests an averaged raw reading. It has no role in the final Python engagement decision.
-- [Loadcell_pi.cpp](../System%20Integration/main/Loadcell_pi.cpp) implements serial questions for the separate firmware removal flow. Its filename obscures that role. Removing these files would affect compilation and older command paths.
-- The manual Python workflow uses an operator decision. The probe workflow uses current, encoder speed and an operator decision. Neither reads force.
+Neither Python launcher reads force. The manual version asks the operator to check seating. The [probe version](PROBE.md) also checks current and speed. The legacy `LOAD` command is still in the sketch. [Loadcell_pi.cpp](../System%20Integration/main/Loadcell_pi.cpp) handles operator questions in the older Arduino removal routine.
 
-## A priority for the next team
+## Setting up again
 
-The [team’s suggestions for 2027](../ROADMAP.md#suggestions-from-the-2026-team) link to the original vision, sensor, mechanical and poster recommendations.
+1. Follow the [offline checks](GETTING_STARTED.md). Check which [vision files](VISION.md) are on the Pi. The detector and weights moved in December, after the demo.
+2. Check the [holder, brass chuck and springs](mechanical/README.md#brass-chuck-and-springs). Changing the bit length changes the contact height. Check clearance above the clamps and the route to the magnet.
+3. Seat the HDD against the L-fixture. The dots on its lid should be at screw-head height. If the fixture or home position has moved, [record the gantry coordinates of the dots again](VISION.md#reference-plane).
+4. Check the camera targets against other points on the lid. For the first supervised test, use a single target. Both launchers work through every accepted row and can move without asking you to review the list.
 
-Continue from the two-stage positioning method. Record how far the operator corrects each vision target at both heights, how often the bit seats and whether the screw is actually removed. Compare runs before and after homing. Use those observations to decide which microadjustments can be automated reliably. Keep operator confirmation available while evaluating the change.
+## Screws falling off the bit
 
-## First lab session
+Even when we got a screw loose, the magnetic bit couldn't reliably carry it to the drop-off magnet. The head can arrive empty. In that case the screw may still be on the lid or somewhere on the bed.
 
-1. Photograph the disconnected machine, board labels, connectors, jumper orientations, bit, fixture and magnet. Compare against the [signal map](COMPONENTS_AND_WIRING.md). Resolve the power isolation and startup questions below with the lab supervisor.
-2. Record the flashed sketch and host checkout. The 13 December vision changes were awaiting deployment to the Pi when documented. Check the [model and calibration layout](VISION.md). Follow [setup](GETTING_STARTED.md) through offline checks before enabling motion.
-3. Check the [vision overlay](VISION.md) against independently measured landmarks. Record the XY correction needed after a fresh home. Re-establish all heights and the magnet position for the installed tool.
-4. Keep the first supervised trial to one controlled target. Both launchers process every accepted coordinate. Use a verified single-target setup and stop if the target list or clearance is uncertain.
-5. Log detection, alignment correction, seating, actual removal, retention and release separately. Keep failures and aborted runs.
+[The Python routine](../unscrew_v2_helper.py) asks whether the screw is off the bit only after it reaches the magnet. It has no way to tell where the screw came off. Check where the loose screw landed before counting it as collected. We discussed [a stronger pickup magnet and a wide brush](../ROADMAP.md#collecting-loose-screws).
 
-## Questions for the 2026 team
+## What to measure next
 
-Tick an item only when the corresponding file or measured answer has been added. These requests are grouped so each subteam can respond once.
+The [18 November recording](testing/README.md#hdd-trial) shows the tool turning and travelling to the magnet. We didn't keep a per-screw tally for the final demonstration.
 
-### Controls and electrical · before powering or moving
+For each target, log the camera position and both operator corrections. Record whether the bit seated, whether the screw came out, whether it stayed on the bit and whether it dropped at the magnet. Repeat after homing. That should help separate a shift in the home position from a miss at one particular screw.
 
-- [ ] Supply labelled photos or a schematic of the actual supply rails, polarity, protection, grounds, isolation and emergency stop. Identify the CNC shield, axis motors, driver orientation and microstep jumpers, driver settings, spindle and H-bridge labels.
-- [ ] Confirm whether the HX711 is still connected and how the flashed firmware gets past tare. Supply the final sketch revision, host package versions and a cold-start transcript, including touchscreen startup.
-- [ ] Confirm end-stop locations, measured travel limits, bed height, clearance along the whole path, installed bit length, magnet position and retention. Verify the physical rotation corresponding to 1,600 command units and the final half-millimetre change in direction.
-
-### Mechanical · Kat, Mal and the tool-head team
-
-- [ ] Check the [13 December CAD files](../Mechanical%20Documentation/README.md#cad-and-cam) against the installed parts. The jaw, prototype L-fixture and fixture CAM assembly are available. Supply the matching slotted fixed half, lid and drilled plate designs, any missing final machining setups, prototype STLs and as-built fastener and hole dimensions.
-- [ ] Identify the fitted carriage and lower motor holder. Supply matching editable CAD for the revised support, chuck/coupler, spring arrangement and mock HDD. Include material, print settings, spring travel and runout measurement method. The older STEP exports are drafts.
-- [ ] Check the [revised carriage parts](mechanical/README.md#carriage-spindle-and-compliance) against the installed assembly. Confirm the fit, fastening and behaviour under load before treating this print revision as validated.
-
-### Vision · Mahika and Hesandi
-
-- [ ] Record webcam model, resolution, exposure, lighting, dot placement method, independent check coordinates and final residuals. Supply the CVAT export, seed weights, independent evaluation data and the run that produced `final_final.pt`. Confirm the Pi deployment. The supplied training YAML points all three splits at the same folder.
-
-### Demonstration outcome
-
-- [ ] Confirm which workpieces were demonstrated and what happened on each. Separate the M6 mock drive from a real HDD and identify any skipped screws, manual corrections, successful removals and releases.
-
-The [experimental record](testing/README.md) includes the team’s original slides. A new grid scan or a controlled contact series would be a follow-up experiment for the next team.
+The [CAD folder](../Mechanical%20Documentation/README.md#cad-and-cam) has the prototype L, fixture CAM assembly and moving jaw. We still need the matching fixed clamp half and final drawings for the fixture lid and drilled plate.

@@ -1,64 +1,46 @@
-# RoboRecycle · UNSW VIP 2026
+# RoboRecycle | UNSW VIP 2026
 
-[Project poster](docs/poster/README.md) · [Experimental results](docs/testing/README.md) · [Handover](docs/HANDOVER.md) · [Documentation index](docs/README.md)
+We converted an Ultimaker S5 into a robot that finds the lid screws on a hard drive and lines up a motorised screwdriver. We used a **real HDD** for the final demonstration. An operator still adjusts the bit and checks whether each screw comes out.
 
-RoboRecycle investigates how a robot could take apart hard disk drives for material recovery. The 2026 team focused on removing the exposed lid screws without damaging the drive. The prototype uses an Ultimaker S5 gantry, an overhead camera and a motorised screwdriver.
+## Repository structure
 
-The camera locates each screw and the gantry moves to the target. An operator then adjusts the tip at two heights, confirms that the bit is seated and checks screw release at the magnet. **The system still requires supervision.** The team did not establish an autonomous removal rate.
-
-| Locating the drive | Aligning the screwdriver |
+| File or folder | What's in it |
 | --- | --- |
-| ![Hard drive seated against the L-fixture and held by toe clamps](docs/images/mechanical/clamped.jpg) | ![Carriage and sprung tool assembly above the drive](docs/images/mechanical/assembly.jpg) |
+| [docs/](docs/README.md) | [2026 handover](docs/HANDOVER.md), [lab setup](docs/GETTING_STARTED.md), [wiring](docs/COMPONENTS_AND_WIRING.md) and [removal sequence](docs/SYSTEM_FLOWCHART.md) |
+| [docs/slides/](docs/slides/README.md) · [docs/poster/](docs/poster/README.md) | Weekly presentations by term, test plan, progress review and Education Festival poster |
+| [docs/testing/](docs/testing/README.md) | [HDD trial video](docs/testing/media/hdd-trial-2026-11-18.mp4), gantry measurements and current traces |
+| [Mechanical Documentation/](Mechanical%20Documentation/README.md) | L-fixture, plate drilling and toe clamps. Includes reports, CAD and CAM files |
+| [3d models/](3d%20models/README.md) | Carriage and motor holder STLs, assembly drawing and print settings |
+| [System Integration/main/](System%20Integration/main/) | Arduino Mega firmware. Start with [main.ino](System%20Integration/main/main.ino) |
+| [unscrew_v2.py](unscrew_v2.py) · [unscrew_v2_probe.py](unscrew_v2_probe.py) | Raspberry Pi launchers for manual seating and sensor-assisted seating. Both use [unscrew_v2_helper.py](unscrew_v2_helper.py) |
+| [find_screws.py](find_screws.py) · [screw_finding/](screw_finding/) | Webcam detection, [calibration](screw_finding/calibration_transform.py) and training. The detector loads `final_final.pt` and writes [coordinates.csv](coordinates.csv) in the root |
+| [bin/](bin/) | Setup and upload scripts. Read the [setup notes](docs/GETTING_STARTED.md) first |
+| [Test files/](Test%20files/) · [tests/](tests/) | Hardware experiments and recorded data in `Test files/`. Offline simulations in `tests/` |
+| [ROADMAP.md](ROADMAP.md) | Ideas for the next round of tests |
 
-## What the team measured
+> **Before connecting USB or resetting the Mega**, read the [startup checks](docs/GETTING_STARTED.md#before-connecting-hardware). The gantry can home on reset.
 
-| Question | 2026 evidence | Limit of the result |
-| --- | --- | --- |
-| Can the camera find screws? | The [poster’s confusion matrix](docs/VISION.md#poster-results) shows 272 correct detections, 20 false detections and 3 missed screws. | A correct detection can still map to the wrong physical position. |
-| How accurately does the gantry move? | The [single grid scan](docs/testing/README.md#july-marking-trial) gave median spacings of 5.015 mm vertically and 4.992 mm horizontally for a 5 mm target. | Paper curvature affected the scan. The team did not repeat it after shortening the screwdriver. Absolute positioning accuracy remains open. |
-| Can the tool detect contact? | The [oscilloscope readings](docs/testing/README.md#oscilloscope-readings) show a 96 mA gap between the largest free-running peak and smallest contact peak. | Contact can also occur when the bit is misaligned. The operator verifies seating. |
+## How it works
 
-## Continuing the project
+| Drive against the L-fixture | Spring-loaded screwdriver |
+| --- | --- |
+| ![Two toe clamps holding the HDD](docs/images/mechanical/clamped.jpg) | ![Brass chuck and springs above a lid screw](docs/images/mechanical/assembly.jpg) |
 
-> **Before connecting USB or resetting the Mega**, read the [startup checks](docs/GETTING_STARTED.md#before-connecting-hardware). The firmware can home on reset. Confirm clearances and stopping arrangements with the lab supervisor.
+We recorded the gantry position at each of three coloured dots on the fixture. The Pi uses those points to convert the webcam's screw locations into coordinates the Mega can move to. The operator can then nudge the tool at two heights before confirming that the bit is seated.
 
-1. Read the [handover](docs/HANDOVER.md) for the condition of each subsystem, outstanding questions and a first lab session plan.
-2. Match the physical machine to the [component and wiring guide](docs/COMPONENTS_AND_WIRING.md). Follow [setup and troubleshooting](docs/GETTING_STARTED.md) and check [camera calibration](docs/VISION.md).
-3. Follow [one screw through the system](docs/SYSTEM_FLOWCHART.md), including operator prompts, failed engagement and release. The [repository map](docs/CODEBASE_GUIDE.md) and [serial protocol](docs/SERIAL_PROTOCOL.md) identify the relevant files and commands.
-4. Review the [weekly engineering record](docs/HISTORY.md) and [future work](ROADMAP.md) before choosing the next experiment.
+As the screw backs out, the motor can move up against two springs. The magnetic bit couldn't reliably hold the loose screw on the way to the drop-off magnet. The gantry still makes that trip even if the screw falls off. [Watch the bench trial](docs/testing/README.md#hdd-trial) or read about the [two collection methods we discussed](ROADMAP.md#collecting-loose-screws).
 
-## Original team documentation
+[Follow one screw through the code](docs/SYSTEM_FLOWCHART.md) · [Serial commands](docs/SERIAL_PROTOCOL.md) · [Full file guide](docs/CODEBASE_GUIDE.md)
 
-| Project area | Original material | Implementation notes |
-| --- | --- | --- |
-| Vision · Hesandi Kariyawasam and Mahika Mitra | [Hesandi’s vision guide](docs/vision_system_documentation.md) · [CV model development](https://docs.google.com/document/d/1X32gtT6UQYq_DP36-qoqvC3foMV0RIVLwYZy7rOCgAo/edit) | [Calibration and detection](docs/VISION.md) |
-| Workholding · Katherine Ong and Malisha Octian | [Fixture and plate report](Mechanical%20Documentation/Fixture%20and%20Plate%20Drilling%20Documentation.pdf) · [Toe-clamp report](Mechanical%20Documentation/Toe%20Clamps%20Documenttaion.pdf) · [CAD and CAM](Mechanical%20Documentation/README.md#cad-and-cam) | [Illustrated mechanical guide](docs/mechanical/README.md) |
-| Engagement · Sachin Mohanbabu | [Current sensing and screw engagement](docs/Current_Sensor_Documentation.md) | [Final probe behaviour](docs/PROBE.md) |
-| Gantry and integration · Shayyan Ali | [Positioning tests](Test%20files/Tests/README.md) · [Carriage measurements and videos](docs/mechanical/carriage/README.md) · [Print guide](3d%20models/README.md) | [Control sequence](docs/SYSTEM_FLOWCHART.md) · [S5 display](docs/ULTIMAKER_S5_TOUCHSCREEN.md) |
-| Full team | [Education Festival poster (PDF)](docs/poster/VIP_Poster_Robo-re-cycle.pdf) · [Weekly presentations](docs/HISTORY.md) | [Changes after the poster](docs/poster/README.md) |
+## What we measured
 
-## System architecture
+- The [webcam results](docs/VISION.md#poster-results) show 272 correct detections, 20 false detections and 3 misses. Locating a screw in the image was easier than centring the bit over it.
+- On the [5 mm test grid](docs/testing/README.md#july-marking-trial), median spacing was 5.015 mm vertically and 4.992 mm horizontally. We only scanned one grid, before shortening the tool.
+- The [current measurements](docs/testing/README.md#oscilloscope-readings) showed a 96 mA gap between the largest free-running peak and the smallest contact peak. The bit can also draw more current when it rubs against the lid.
 
-```mermaid
-flowchart TD
-    HDD["HDD against L-fixture and toe clamps"] --> Camera["Webcam and three reference dots"]
-    Camera --> Vision["Pi · find_screws.py"]
-    Vision --> CSV["coordinates.csv in mm"]
-    CSV --> Host["Pi · unscrew_v2.py"]
-    Operator["Operator"] <-->|"align, confirm, release"| Host
-    Host <-->|"USB serial · 115200"| Mega["Mega 2560"]
-    Mega --> Motion["CNC shield and XYZ drivers"]
-    Motion --> Gantry["S5 gantry and bed"]
-    Stops["End stops"] --> Mega
-    Mega --> Driver["DC driver and spindle"]
-    Driver --> Feedback["Encoder and current sensor"]
-    Feedback --> Mega
-```
+## 2026 team
 
-Run host commands from the repository root. [unscrew_v2.py](unscrew_v2.py) handles manual seating. [unscrew_v2_probe.py](unscrew_v2_probe.py) shares that cycle and adds a stationary load check before the operator confirms. Both use [the same firmware](System%20Integration/main/main.ino). The original [unscrew.py](unscrew.py) drives a separate Arduino routine with different coordinates.
-
-The final control cycle is from `69f3752`. The 13 December vision update at `0f95b32` uses root `final_final.pt`. Checkouts at `e7fbf3d` still use `screw_finding/final_final.pt`. [Check the layout](docs/VISION.md) before deploying to the Pi. The [handover](docs/HANDOVER.md) distinguishes code behaviour, lab observations and hardware still to verify. Earlier weekly settings are design history.
-
-## Maintaining the record
-
-Preserve contributors’ original reports and wording. Put later corrections and implementation changes on the linked reference pages and diagrams. For a lab result record the date, revision, hardware, workpiece, settings, method, observations and raw data location. Keep original drawings, editable CAD and reports alongside the explanation. Check relative links in a fresh checkout. Keep private chat exports, credentials and local environments out of Git.
+- **Hesandi Kariyawasam and Mahika Mitra** — [screw detection and camera calibration](docs/VISION.md)
+- **Katherine Ong and Malisha Octian** — [fixture, plate and toe clamps](docs/mechanical/README.md)
+- **Sachin Mohanbabu** — [current sensing and screw engagement](docs/Current_Sensor_Documentation.md)
+- **Shayyan Ali** — [gantry and tool head](docs/mechanical/README.md#why-the-head-changed), [positioning tests](Test%20files/Tests/README.md) and [system integration](docs/SYSTEM_FLOWCHART.md)

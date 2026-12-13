@@ -1,6 +1,6 @@
 # Mechanical design and manufacture
 
-[Hardware inventory](../COMPONENTS_AND_WIRING.md) · [Original reports](../../Mechanical%20Documentation/README.md) · [Carriage print guide](../../3d%20models/README.md)
+[Hardware inventory](../COMPONENTS_AND_WIRING.md) · [Machining reports](../../Mechanical%20Documentation/README.md) · [Carriage print guide](../../3d%20models/README.md)
 
 Two assemblies are called clamps in this project. The **toe clamps** hold the HDD against a corner on the plate. The **carriage clamp** holds the tool assembly on the S5 bearings. Their parts are unrelated.
 
@@ -9,6 +9,8 @@ Two assemblies are called clamps in this project. The **toe clamps** hold the HD
 | ![HDD located against the L and held by two clamps](../images/mechanical/clamped.jpg) | ![Tool, bed and clamp arrangement](../images/mechanical/assembly.jpg) |
 
 ## Locating the drive
+
+We reused the [2025 team's](https://github.com/roborecyclevip/2025_robo_recycle) metal bed plate and drilled it for the L-fixture and toe clamps. We saw the plate flex under load. Check how it sits on its supports before levelling the drive. The alloy and thickness are unconfirmed.
 
 The plate supports the drive. Two perpendicular faces define the XY datum and resist yaw. The jaws push the drive into the corner and down against the plate, leaving the screw heads visible and accessible. Take the image after clamping. The 3-2-1 locating principle lets the team shorten the locator while keeping the two reference faces.
 
@@ -64,9 +66,9 @@ T3 W4 records aluminium **stock** of 25 × 25 × 70 mm for the fixed half and 25
 
 ![Carriage assembly for the revision in the print folder](../../3d%20models/assembly_diagram.png)
 
-The [revised print set](../../3d%20models/README.md) pairs the centre body with an upper cap and motor support. The [original measurements and videos](carriage/README.md) show why the team separated the two clamping points. The [earlier revision](https://github.com/roborecyclevip/2026_robo_recycle/tree/93040f3c0b7ef2af872225cff0b4ce3e7805cd08/3d%20models) uses motor feet and a separate `lower_cap.stl`. Keep the parts from each revision together.
+The [revised print set](../../3d%20models/README.md) pairs the centre body with an upper cap and motor support. The [bearing measurements and videos](carriage/README.md) show why the team separated the two clamping points. The [earlier revision](https://github.com/roborecyclevip/2026_robo_recycle/tree/93040f3c0b7ef2af872225cff0b4ce3e7805cd08/3d%20models) uses motor feet and a separate `lower_cap.stl`. Keep the parts from each revision together.
 
-The revised prototype clamps the measured 17.44 and 13.14 mm sleeves independently, with axes 18 mm apart. Test the bearing and nut coupons before committing to a full assembly. The lower motor holder is retained. Outer mounting locations on the revised support need transfer from the existing hardware.
+The revised prototype clamps the measured 17.44 and 13.14 mm sleeves independently, with axes 18 mm apart. Test the bearing and nut coupons before committing to a full assembly. The support bolts to a separate [lower holder](../../3d%20models/lower-holder/top_loading_holder_PRINT_PROTOTYPE.stl). Outer mounting locations on the revised support need transfer from the existing hardware.
 
 | Print file | Bounding box in millimetres, assuming slicer units | Role |
 | --- | --- | --- |
@@ -81,9 +83,16 @@ The bounding boxes come from the STL meshes. A mesh check cannot establish fit o
 
 The team shortened the screwdriver to reduce how far the tip moves sideways when the tool tilts. For a distance `L` from the pivot to the tip and a tilt of `θ` from vertical, the lateral offset is `L × sin(θ)`. At the same angle, halving that length halves this component of error. Recheck the contact height and clearances after changing the tool length. The [single grid scan](../testing/README.md#july-marking-trial) predates the change, so its effect on positioning was never measured in a repeat scan.
 
-- **T3 W7–8** · The team traced wobble to carriage play, possible chuck eccentricity and bit retention. The bit itself was checked on another machine. A tighter carriage reduced play. The team made a brass coupling prototype with adjustment screws and considered steel.
-- **W9** · The team reported dialling the prototype down to about 0.07 mm runout. The measurement method and position are missing. Check perpendicularity to the bed separately from runout around the shaft.
-- **W10** · As a screw rises it pushes against the tool. The proposed spring arrangement kept lateral restraint and torque transfer while allowing at least 1 mm axial motion. The final clamp-report photograph above shows coil springs beside the brass-coloured coupling. The removal routine assumes compliance. Confirm the installed mechanism and travel before relying on it.
-- **Test workpiece** · Sachin made a printed PLA mock HDD with M6 holes, heat-set brass inserts and round-head Phillips screws with wider recesses. This relaxes alignment demands compared with the T8 target. Keep its trials separate from real-drive results.
+### Brass chuck and springs
 
-The handover still needs the [editable manufacturing files and final measurements](../HANDOVER.md).
+Shayyan made the chuck from brass tube to centre the bit on the motor shaft. One grub screw locks the motor end to the shaft. Three grub screws at the other end hold the ¼-inch hex shank of the T8 bit and allow small centring adjustments. The [assembly photo](../images/mechanical/assembly.jpg) shows the chuck below the white motor holder.
+
+Shayyan recalls more than 1 mm of runout before adjustment and roughly 0.2 mm or less afterwards. [Term 3 Week 9, slide 9](https://docs.google.com/presentation/d/1VGj01ItNqK_igEb8Jckw1ot-pTxT85oIpvhTzfHZGeI/edit#slide=id.h4cd1411577dff552_2_11) reports 0.07 mm on the adjusted prototype. The slides don't specify where along the bit we measured it. Measure the fitted chuck before remaking it. We don't have a dimensioned drawing or a repeatable runout tolerance.
+
+As the screw backs out it pushes up against the bit. We fitted an external compression spring over each of two long motor faceplate screws, one on either side of the chuck. The screws guide the motor vertically and the springs keep pressure on the bit. The [Week 10 sketch](https://docs.google.com/presentation/d/14I_bOw95q-J7ZxAK7SCl2emQmFwAsTAV51O1ay2w6w4/edit#slide=id.h4cd1411577dff552_2_11) shows the proposed travel of at least 1 mm. The photo shows where we fitted the springs. Check the travel, screw thread and length on the machine. The M3 × 15 mm bolts in the print guide are for the bearing clamps.
+
+The grub screws hold the **bit** in the chuck. The magnetic tip still had trouble [holding the loose HDD screw](../HANDOVER.md#screws-falling-off-the-bit) during transfer.
+
+### Test drive
+
+Sachin made a PLA test drive with M6 heat-set brass inserts and round-head Phillips screws. The larger recesses made alignment easier. We used a real HDD for the final presentation. The [18 November trial](../testing/README.md#hdd-trial) was a separate lab test.

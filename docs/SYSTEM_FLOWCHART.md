@@ -1,4 +1,4 @@
-# From camera frame to screw release
+# From camera frame to drop-off
 
 [Setup and reset precautions](GETTING_STARTED.md) · [Vision](VISION.md) · [Serial commands](SERIAL_PROTOCOL.md)
 
@@ -25,7 +25,7 @@ flowchart TD
     L -->|Yes| N["Rotate and lift for each requested turn"]
     I -->|Yes| N
     N --> O["Brake and command Z202"]
-    O --> P["Retract, visit magnet and wait for release confirmation"]
+    O --> P["Retract, move to magnet and wait for operator input"]
     P --> Q["Lift to Z190"]
     Q --> E
 ```
@@ -52,6 +52,10 @@ Both launchers use these two stages. The probe changes how the system checks **s
 | Removal | Each request sends positive 1,600 command units. The first PWM is 20, followed by ten at 50. Each completed request is followed by a 0.5 mm lift. |
 | Transfer | After braking and the final Z move, retract at the screw, travel to X205 Y145 at Z190, then approach Z215. Press Enter once the screw has left the bit. This prompt accepts any input. The head retracts before continuing. |
 | End | `All screws done.` means the list was exhausted. It can also appear for an empty list or after skips. There is no final home or automatic verification of success. |
+
+### When the bit arrives empty
+
+The [drop-off routine](../unscrew_v2_helper.py) runs after the turn sequence even if the screw fell off during the lift or the move. The prompt only asks whether the bit is clear. Confirm where the screw landed before logging a successful transfer. See [screws falling off the bit](HANDOVER.md#screws-falling-off-the-bit).
 
 ## Two calibration details to verify
 

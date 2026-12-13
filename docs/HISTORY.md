@@ -1,18 +1,12 @@
 # 2026 engineering record
 
-[Final workflow](SYSTEM_FLOWCHART.md) · [Experiments](testing/README.md) · [Open evidence requests](HANDOVER.md)
+[Final workflow](SYSTEM_FLOWCHART.md) · [Experiments](testing/README.md) · [Handover](HANDOVER.md)
 
-The 2026 team worked towards removing exposed HDD lid screws using vision-guided positioning. Three decisions connect the weekly records to the final build.
+[Browse the slides by term](slides/README.md) or jump to [Term 1](#term-1), [Term 2](#term-2) or [Term 3](#term-3).
 
-- **Control** · A full move to the Pi was considered. The final split keeps timed motor and sensor operations on the Mega and lets Python orchestrate the sequence, camera and operator interaction.
-- **Registration** · A fixed pixel scale depended on an unchanged camera and workpiece. The team stiffened the mount, added light, levelled the marker plane and switched to three-point registration.
-- **Engagement** · Force hardware proved unreliable. The team explored motor current and speed, while preserving a manual decision where alignment and contact remain uncertain.
+## Project records
 
-## Source coverage
-
-The 2026 ROBO RECYCLERS folder held 22 weekly presentations and one additional test plan. The separate progress review brings the total to 24 presentation files. The links below use the 2026 folders. Identically named older term decks were excluded. Drive access depends on the project’s sharing settings.
-
-| Additional 2026 record | Use |
+| Document | Contents |
 | --- | --- |
 | [Education Festival poster · 2 November](poster/VIP_Poster_Robo-re-cycle.pdf) | Team overview, annotated robot, system flow, wiring, webcam confusion matrix and current spike. [Compare with the final implementation](poster/README.md). |
 | [Meeting minutes and planning notes](https://docs.google.com/document/d/1xMygs5BuH2woQQvqzBPpKHNG7bS-MpzHonuFcLbK5tQ/edit) | Initial scope, subsystem alternatives, term plans and proposed tests. |
@@ -20,8 +14,6 @@ The 2026 ROBO RECYCLERS folder held 22 weekly presentations and one additional t
 | [CV Model Process](https://docs.google.com/document/d/1X32gtT6UQYq_DP36-qoqvC3foMV0RIVLwYZy7rOCgAo/edit) | Model development, annotation, single-point conversion, affine calibration and future distortion correction. |
 | [S5 accuracy test plan](https://drive.google.com/file/d/1B-vbXSYVn7E7ROQ0KoviLqzTFQEaqais/view) | Proposed tolerances, marking methods, grids and repeatability analysis. |
 | [Term 2 progress review](https://drive.google.com/file/d/1c8wX2_itPn9b5X8-GIxAzA_oGXizKCfN/view) | Gantry research, setup automation, troubleshooting and outstanding tests. |
-
-Only T1 weeks 7–10 and T2/T3 weeks 1–5 and 7–10 were located as weekly decks. A gap in this table does not imply no work took place. Plans described in a slide only establish intent. Use the [mechanical guide](mechanical/README.md) for the final reports and [software map](CODEBASE_GUIDE.md) for the final checkout.
 
 ## Term 1
 
@@ -58,17 +50,19 @@ Only T1 weeks 7–10 and T2/T3 weeks 1–5 and 7–10 were located as weekly dec
 | [Week 7](https://docs.google.com/presentation/d/10UpAn7yX7qxCMG7qmtVbor4SSYSLAU3_cxxScRJrgog/edit) | Began machining aluminium clamps. Restrained rotation of the camera pole. Investigated carriage play and bit straightness. Moving-average filtering exposed a load spike. |
 | [Week 8](https://docs.google.com/presentation/d/1q1nUSS1c5GyhoptotADlvaRfE6HNOskqewQ7rI6cerk/edit) | Continued clamp production and prepared the poster. Built a brass coupling prototype and investigated alignment. Reused the S5 display with the Pi. |
 | [Week 9](https://docs.google.com/presentation/d/1VGj01ItNqK_igEb8Jckw1ot-pTxT85oIpvhTzfHZGeI/edit) | End-to-end work showed plausible boxes but inaccurate millimetres. Considered affine mapping, camera distortion and tilt. Reported improved prototype runout and proposed compliance. |
-| [Week 10](https://docs.google.com/presentation/d/14I_bOw95q-J7ZxAK7SCl2emQmFwAsTAV51O1ay2w6w4/edit) | Reported completed toe clamps and a three-colour reference system. Identified the need for a common dot and screw plane. Proposed spring travel and built an M6 mock HDD. |
+| [Week 10](https://docs.google.com/presentation/d/14I_bOw95q-J7ZxAK7SCl2emQmFwAsTAV51O1ay2w6w4/edit) | Reported completed toe clamps and a three-colour reference system. Identified the need for a common dot and screw plane. Sketched a spring-loaded motor mount and built an M6 mock HDD for testing. |
 
 ## After the last weekly deck
 
-| Date | Repository evidence |
+| Date | Changes |
 | --- | --- |
+| 18 November | [Bench trial on a real HDD](testing/README.md#hdd-trial) with the brass chuck and external springs. |
 | 23 November | [Separate entry points](https://github.com/roborecyclevip/2026_robo_recycle/commit/f8eec8f91bf7097e7175d5e4ae255b681799096c) share the same removal loop for manual and stationary probe workflows. |
 | 24 November | [Final control change](https://github.com/roborecyclevip/2026_robo_recycle/commit/69f375206394ad28032dd95644a322bd4d787324) stabilised the high-speed probe timing. This supersedes the earlier low-speed proposal. |
-| 10 December | [Mechanical reports](../Mechanical%20Documentation/README.md) and [current-sensor handover](https://github.com/roborecyclevip/2026_robo_recycle/blob/e7fbf3d/docs/Current_Sensor_Documentation.md) were added. The latter also describes a prepared software revision. The final implementation takes precedence where behaviour differs. |
+| Final presentation | We demonstrated the robot with a real hard drive. The M6 mock drive was for testing. |
+| 10 December | [Mechanical reports](../Mechanical%20Documentation/README.md) and [current-sensor handover](https://github.com/roborecyclevip/2026_robo_recycle/blob/e7fbf3d/docs/Current_Sensor_Documentation.md) were added. See the [probe notes](PROBE.md) for the timings used in November.
 
-On 13 December the team added [the original vision guide](https://github.com/roborecyclevip/2026_robo_recycle/blob/0f95b3200e0fca732dd8a1f8d60c42bf00aa2165/docs/vision_system_documentation.md), separated calibration and training code and moved the active model to the root. See [both layouts](VISION.md). This change did not alter the motion and operator sequence.
+On 13 December the team added [the vision guide](https://github.com/roborecyclevip/2026_robo_recycle/blob/0f95b3200e0fca732dd8a1f8d60c42bf00aa2165/docs/vision_system_documentation.md), separated calibration and training code and moved the active model to the root. See [both layouts](VISION.md). This change did not alter the motion and operator sequence.
 
 The team also uploaded the [L-fixture prototype, CAM assembly and toe-clamp jaw](../Mechanical%20Documentation/README.md#cad-and-cam) on 13 December. See [future work for 2027](../ROADMAP.md) for the team’s recommendations.
 

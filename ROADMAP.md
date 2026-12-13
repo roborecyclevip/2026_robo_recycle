@@ -1,10 +1,19 @@
 # Future work for the 2027 team
 
-[Final 2026 system](README.md) · [Evidence requests](docs/HANDOVER.md) · [Test methods](docs/testing/README.md)
+[Final 2026 system](README.md) · [Handover](docs/HANDOVER.md) · [Test methods](docs/testing/README.md)
+
+## Collecting loose screws
+
+The magnetic bits we tried couldn't reliably hold a lid screw as the tool lifted and moved away from the HDD. We didn't establish why. The screw's mass, how much magnetic material it contains and how the head contacts the bit are possible factors.
+
+We discussed two ways to collect the screws.
+
+- **Fit a stronger magnet at the bit.** Check that the screw stays attached through lift and travel, then comes off at the drop-off magnet. A stronger grip could make release harder.
+- **Sweep the lid with a wide brush.** Once the screws are clear of their threads, sweep them into a tray. Check the recesses around the screw holes and the edges of the fixture for screws left behind.
+
+Neither idea was validated in 2026. Try both with the same HDD screws. [Record](docs/testing/README.md#record-the-next-trial) how many came free, how many reached the collector and where the others ended up.
 
 ## Suggestions from the 2026 team
-
-The links below lead to the authors’ original wording. The right column summarises their suggestions.
 
 | Source | What to try next |
 | --- | --- |
@@ -15,9 +24,7 @@ The links below lead to the authors’ original wording. The right column summar
 
 ## Suggested order for testing
 
-The Pi already runs vision and sequences the job. The Mega owns motion and sensor timing. The order below is a proposed way to test the system. The next team can choose its own priorities.
-
-| Priority | Question | Evidence to collect |
+| Priority | Question | Test method |
 | --- | --- | --- |
 | 1. Startup and stopping | Can the machine start, home and stop predictably with its current wiring? | Trace HX711 startup, end-stop behaviour, timeouts, isolation and what happens when serial replies or encoder counts stop. Test fault handling off-machine first. |
 | 2. Separate error sources | Is the miss caused by the camera, the gantry or the rotating tool? | Measure independent points at the screw plane, repeat approaches after homing, then measure runout and bed alignment separately. |
@@ -26,4 +33,4 @@ The Pi already runs vision and sequences the job. The Mega owns motion and senso
 | 4. Removal | Does commanded rotation match actual turns and thread rise? | Compare witness marks, Z travel, compliance and release on the mock-up, then on real hardware. Record failure stage per screw. |
 | 5. Generalisation | Can a second drive be located, clamped and cleared? | Record clamp reach, new dot plane, detection errors and retention by screw material. |
 
-Review the existing evidence before buying linear scales or changing controllers. The [weekly record](docs/HISTORY.md) explains why those options were considered.
+See the [weekly notes](docs/HISTORY.md) for the linear scales and controller options we considered.

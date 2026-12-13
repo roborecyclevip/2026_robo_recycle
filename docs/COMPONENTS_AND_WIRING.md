@@ -1,12 +1,16 @@
 # Hardware inventory and wiring
 
-[Project index](../README.md) · [Mechanical drawings](mechanical/README.md) · [Open wiring questions](HANDOVER.md)
+[Project index](../README.md) · [Mechanical drawings](mechanical/README.md) · [Startup checks](HANDOVER.md)
 
-The pin numbers below come from the final Mega sketch. The inventory combines the 2026 [weekly record](HISTORY.md), mechanical reports and lab notes. **Treat the diagram as a signal map.** Power distribution, connector pin order, wire colours and physical stop circuitry still require a lab trace.
+The pin numbers come from the Mega sketch. We left the wires unlabelled. Trace each lead before reconnecting it. The diagram shows signal paths and omits the power distribution.
+
+For gantry faults we unplugged the gantry supply. We didn't verify a whole-machine emergency stop. Confirm which circuits remain live with the lab supervisor before applying power.
 
 The lower-right **Hardware Integration** panel of the [2026 poster](poster/VIP_Poster_Robo-re-cycle.pdf) shows the Pi, Mega, spindle driver, ACS712 and stepper connections. The central annotated drawing locates them on the chassis. Compare the sketches with the installed boards before tracing individual pins.
 
-## What to look for
+The rails and end stops are visible on the frame. The poster gives their approximate locations. We didn't record exact switch offsets. Moving a switch changes the home reference, so check the [dot coordinates](VISION.md#reference-plane) afterwards.
+
+## Hardware
 
 | Assembly | Parts and role | Basis and limitations |
 | --- | --- | --- |
@@ -14,15 +18,15 @@ The lower-right **Hardware Integration** panel of the [2026 poster](poster/VIP_P
 | Axis drive | 3 stepper axes, CNC shield, stepper drivers and 3 home switches | T2 W10 identifies MOONS’ 17HD2048-14N and TMC2208. T3 W1 reports a change to 1/16 stepping. Verify each axis label, shield revision and jumpers in situ. |
 | Host | Raspberry Pi 4 Model B, USB serial cable, graphical terminal, storage and keyboard input | The [working display setup](ULTIMAKER_S5_TOUCHSCREEN.md) records board revision 1.1. A suitably configured laptop can host the workflow. |
 | Controller | Arduino Mega 2560 with ATmega2560 | Serial parser, switch inputs, motion, spindle and telemetry. The Pi runs the camera and job sequence. |
-| Imaging | USB webcam, stand/pole, saddle clips, screws, LED lighting, purple, blue and orange reference markers | Camera index 0. The team secured the pole and installed lighting inside the frame. Confirm model and capture settings. |
+| Imaging | USB webcam on a pole, saddle clips, two LED bars and three coloured dots on the L-fixture | [Camera and lighting details](VISION.md#reference-plane). The detector opens camera 0. |
 | Workholding | Drilled plate, wooden L-locator, levelling lid, aluminium slotted clamp bodies, moving jaws and fasteners | Positions the HDD and leaves its lid visible. [Manufacturing record](mechanical/README.md). |
 | Drive and tool | Geared DC motor, dual-channel encoder, motor driver, chuck/coupling, bit and motor holder | T2 W4 lists a 12 V, 131:1, 83 RPM motor. The sensor handover names FIT0185 and DRI0041 (dual 7 A) from the inherited setup. Verify labels after the later coupling work before ordering. |
-| Tool support | Revised carriage, two bearing clamps, retained lower holder, M3 hardware and visible coil springs | [Print guide](../3d%20models/README.md). Installed spring, chuck material and actual travel need confirmation. |
-| Retention | Magnetic pickup at the tool and separate transfer magnet | The host requests operator confirmation at the drop point. Check mounting and screw material. |
+| Tool support | ABS carriage, PLA lower holder, brass chuck and two springs on long faceplate screws | [Print settings](../3d%20models/README.md) and [assembly](mechanical/README.md#brass-chuck-and-springs). |
+| Screw collection | Magnetic bit and separate drop-off magnet | The [screw can fall off during transfer](HANDOVER.md#screws-falling-off-the-bit). The controller cannot detect this. |
 | Feedback | ACS712 5 A Hall current module and spindle encoder | The firmware assumes 185 mV/A. Check zero, polarity and sensor variant before comparing trials. |
 | Display | S5 module, HDMI cable and Pi micro-HDMI adapter | Video and touch use HDMI/DDC. Optional for control. |
 | Bench work | Oscilloscope and current probe, multimeter, pen or marking tip and paper, mock HDD with M6 inserts | Test equipment and test pieces, separate from the installed controller. |
-| Legacy | Physical load cell removed. HX711 amplifier presence unresolved. | [Why this still affects boot](HANDOVER.md). |
+| Legacy | Load cell and its wiring disconnected. The sketch still calls HX711 tare. | [Why this still affects boot](HANDOVER.md). |
 | Power | Pi supply, axis and spindle power paths, lighting supply and isolation | Actual rail ratings, return paths, protection and switching have not been verified. Do not infer supply wiring from a motor rating. |
 
 ## Controller signals
