@@ -1,89 +1,62 @@
-# System flowchart
+# From camera frame to screw release
 
-Updated 28 October 2026 from `System Integration/main/` at commit `3b2d02b` and the team's intended RPM/current engagement plan. The physical setup no longer uses the load cell. This is a documentation update; it does not change the firmware.
+[Setup and reset precautions](GETTING_STARTED.md) · [Vision](VISION.md) · [Serial commands](SERIAL_PROTOCOL.md)
 
-![Current removal cycle, experimental sensing and planned engagement](images/system_flowchart.svg)
-
-[PNG for Canva](images/system_flowchart.png) · [SVG](images/system_flowchart.svg)
-
-## Current removal cycle
-
-`UNSCREW X Y` calls `runScrewRemovalFlow`. `UNSCREWCHAIN` runs it for a coordinate list. The `LoadcellPi_*` names are legacy names: these functions currently ask the operator through Serial; they are not automatic sensor decisions.
+The two launchers share [main and unscrew](../unscrew_v2.py). Only their engagement step differs. Both can move as soon as they connect. The values here describe the final code in millimetres. They depend on the installed tool, fixture and home position.
 
 ```mermaid
-flowchart LR
-  A([Start]) --> B[Initialise serial, motor, encoder and gantry]
-  B --> C{Endstops ready?}
-  C -- No --> D[Stay still at startup; check endstops]
-  C -- Yes --> E[Home axes]
-  E --> F[Input screw XY; move at safe Z]
-  F --> G[Manual XY nudges; operator enters DONE]
-  G --> H[Operator confirms contact or commands 0.5 mm Z steps]
-  H --> I{Contact before 8.5 mm limit?}
-  I -- No --> X[Report this screw failed]
-  I -- Yes --> J[Unscrew 180 degrees counterclockwise]
-  J --> K{Completed within 8 seconds?}
-  K -- No --> X
-  K -- Yes --> L{Operator confirms screw dropped?}
-  L -- No --> M{Operator requests another pass?}
-  M -- No --> X
-  M -- Yes --> N[Optional operator-controlled 0.5 mm Z feed]
-  N --> J
-  L -- Yes --> O[Retract to safe Z; brake spindle]
-  O --> P[Move to magnet / screw drop-off]
-  P --> Q{Another coordinate?}
-  X --> Q
-  Q -- Yes --> F
-  Q -- No --> R([Finish / report results])
+flowchart TD
+    A["Open serial and send HOME"] --> B["Scan at X0 Y0 Z200"]
+    B --> C["Detect dots and screws and write CSV"]
+    C --> D["Read non-negative targets and move to Z190"]
+    D --> E{"Another target?"}
+    E -->|No| F["Close serial"]
+    E -->|Yes| G["Automatic XY move at Z190"]
+    G --> G1["Operator nudges at Z200"]
+    G1 --> G2["Operator refines at Z205"]
+    G2 --> H{"Launcher"}
+    H -->|Manual| I{"At Z207, empty answer?"}
+    I -->|No| J["Retract to Z190 and skip"]
+    J --> E
+    H -->|Probe| K{"Baseline at Z190 ready?"}
+    K -->|Yes| L{"At Z207, possible engagement and YES?"}
+    K -->|No| M["Raise error and inspect position"]
+    L -->|No| M
+    L -->|Yes| N["Rotate and lift for each requested turn"]
+    I -->|Yes| N
+    N --> O["Brake and command Z202"]
+    O --> P["Retract, visit magnet and wait for release confirmation"]
+    P --> Q["Lift to Z190"]
+    Q --> E
 ```
 
-The chain currently continues after a failed screw. The failure returns do **not** all perform the success-path retraction and drop-off; do not interpret the diagram as a complete automatic recovery system. Startup's endstop check is not a general motion interlock.
+## Positioning and microadjustments
 
-The code's safe Z is 80 mm and drop-off coordinates are `(225, 330)` via approach Y = 280 mm. These are firmware configuration values, not verified dimensions of the illustration model.
+**Stage 1 · automatic travel.** Each CSV row supplies an absolute XY target. The robot travels there at Z190 before approaching the screw. Vision supplies the starting point. It does not continuously track the screwdriver or correct the gantry while it moves.
 
-## Experimental engagement test already in code
+**Stage 2 · manual microadjustments.** The operator compares the bit with the recess and makes small corrections, first at Z200 and again at Z205. Up and down let the operator change the gap while judging alignment. The corrected X and Y become the starting point for the next stage. Each new stage commands its own absolute Z. The corrections apply to this screw only and do not rewrite the CSV or recalibrate the camera.
 
-`UNSCREW_ENGAGE X Y Z [signed_speed] [finish_ms]` is separate from `UNSCREW`; it does not automatically begin the removal cycle or reverse direction when engagement is detected.
+For example, a target at X30.0 Y40.0 followed by `R 0.2` and `F 0.1` becomes X30.2 Y40.1. A subsequent `UP 0.1` at Z200 changes the current height to Z199.9. After `DONE`, the fine approach goes to X30.2 Y40.1 Z205. This illustrates how the code propagates corrections. Actual positions depend on calibration.
 
-```mermaid
-flowchart LR
-  A[Validate arguments] --> B[Raise before XY travel; approach 20 mm above target Z]
-  B --> C[Spin up 1 second; sample free-spin baseline for 1 second]
-  C --> D{Baseline valid and stable?}
-  D -- No --> Z[Brake; stop Z; report abort]
-  D -- Yes --> E[Brake 0.5 seconds; restart; ignore 1 second spin-up]
-  E --> F[Bounded Z move to target; sample RPM and motor current]
-  F --> G[Record engagement candidate when both signals agree]
-  G --> H[Complete the same bounded finish spin either way]
-  H --> I[Brake; retract vertically; report detected / not detected]
-  F -. BRAKE command or descent timeout .-> Z
-```
+Both launchers use these two stages. The probe changes how the system checks **seating after alignment**. It does not automate the microadjustments.
 
-Current detector settings in `EngagementDetection.h`:
+## What the operator sees
 
-- Compare absolute RPM with a stable free-spin baseline.
-- Candidate RPM drop: at least 2.5%, on two checks spaced at least 100 ms apart.
-- Candidate current increase: at least 0.08 A above baseline, using a five-sample moving average.
-- Require the current rise within a 200 ms coincidence window of RPM confirmation.
+| Step | Behaviour |
+| --- | --- |
+| Launch | `python3 unscrew_v2.py` selects manual seating. `python3 unscrew_v2_probe.py` selects the [probe callback](../unscrew_v2_probe.py). Both use [the same helper](../unscrew_v2_helper.py). |
+| Scan | With `USE_CAMERA = True`, the host positions the gantry, calls the root detector, reads the CSV and prints the list. It immediately proceeds to the job. |
+| Coarse and fine alignment | F/B change Y by +/−, R/L change X by +/−, D/U change Z by +/−. Larger Z closes the gap. A distance is optional, so `R 0.5` requests 0.5 mm while `R` requests 0.1 mm. Enter repeats the last nudge, or exits if none was made. `DONE` or `.` exits. Only X and Y carry forward. |
+| Manual seating | At Z207, Enter accepts. `S` or any other nonempty answer skips this screw and retracts. It does **not** cancel the remaining job. |
+| Probe seating | Measure free spin at Z190, brake, then probe at Z207 with stationary axes. Only `READY` followed by `POSSIBLE_ENGAGEMENT` and an explicit `YES` continues. Other results terminate the script. |
+| Removal | Each request sends positive 1,600 command units. The first PWM is 20, followed by ten at 50. Each completed request is followed by a 0.5 mm lift. |
+| Transfer | After braking and the final Z move, retract at the screw, travel to X205 Y145 at Z190, then approach Z215. Press Enter once the screw has left the bit. This prompt accepts any input. The head retracts before continuing. |
+| End | `All screws done.` means the list was exhausted. It can also appear for an empty list or after skips. There is no final home or automatic verification of success. |
 
-These are experimental tuning values, **not proof that the bit is seated** and not calibrated limits for every drill/HDD. The test records detection but finishes the same Z/spin sequence whether detection occurs or not.
+## Two calibration details to verify
 
-## Planned integration
+The eleven increments raise the tool by 5.5 mm, reaching Z201.5 from Z207. The following absolute move uses `TOTAL_CLIMB_MM = 5`, which commands Z202, **0.5 mm back toward the work**. Check the clearance and intended motion before a trial.
 
-```mermaid
-flowchart LR
-  A[Stable free-spin RPM/current baseline] --> B[Controlled approach within travel and time bounds]
-  B --> C{Sustained RPM drop AND current rise?}
-  C -- No --> D{Retry / travel budget remains?}
-  D -- Yes --> B
-  D -- No --> E[Stop and request operator review]
-  C -- Yes --> F[Validate engagement; stop approach]
-  F --> G[Hand off to counterclockwise removal passes]
-  G --> H[Keep manual release confirmation until separately validated]
-```
+The helper treats 1,600 as one physical turn. The firmware calls that field degrees and calculates `abs(long(degrees × 900 / 360))`, or 4,000 encoder counts for this request. Verify actual spindle rotation with the installed drive before inferring thread rise. The 0.5 mm increment is a software setting, independent of which workpiece is loaded.
 
-The planned change replaces the manual contact/engagement prompt with combined RPM/current feedback. Automatic hand-off/reversal, retry handling and reliable release sensing still need integration and validation. Camera-to-gantry coordinate generation is also future work; the current removal entry point receives XY over Serial.
-
-Legacy `Loadcell_Init()`, `LOAD` support and load-cell wording remain in the source. They are omitted from the intended physical workflow because the team has removed the load cell. No force threshold or tare step belongs in the new hardware diagram.
-
-Sources: [main.ino](../System%20Integration/main/main.ino), [Loadcell_pi.cpp](../System%20Integration/main/Loadcell_pi.cpp), [ScrewEngagement.cpp](../System%20Integration/main/ScrewEngagement.cpp), [EngagementDetection.h](../System%20Integration/main/EngagementDetection.h).
+The older `UNSCREW` command and descending `UNSCREW_ENGAGE` test have different paths. Neither is sent by these two launchers. The [October diagram](archive/2026-10/SYSTEM_FLOWCHART.md) is retained solely as design history.

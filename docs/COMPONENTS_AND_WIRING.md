@@ -1,124 +1,69 @@
-# Components And Wiring
+# Hardware inventory and wiring
 
-This file lists the components that are clearly supported by the repository and the attached archive material.
+[Project index](../README.md) · [Mechanical drawings](mechanical/README.md) · [Open wiring questions](HANDOVER.md)
 
-## Sources Used
+The pin numbers below come from the final Mega sketch. The inventory combines the 2026 [weekly record](HISTORY.md), mechanical reports and lab notes. **Treat the diagram as a signal map.** Power distribution, connector pin order, wire colours and physical stop circuitry still require a lab trace.
 
-The component list below was assembled from:
+The lower-right **Hardware Integration** panel of the [2026 poster](poster/VIP_Poster_Robo-re-cycle.pdf) shows the Pi, Mega, spindle driver, ACS712 and stepper connections. The central annotated drawing locates them on the chassis. Compare the sketches with the installed boards before tracing individual pins.
 
-- `System Integration/main/*.ino`, `*.cpp`, and `*.h`
-- `System Integration/Unscrew.py`
-- archived file `Robo-Recycle 2025 Report.docx`
-- archived file `RoboRecycle_Handover  -  Repaired.pptx`
+## What to look for
 
-## Main Hardware Components
-
-| Component | What it does | Evidence |
+| Assembly | Parts and role | Basis and limitations |
 | --- | --- | --- |
-| Repurposed Ultimaker frame | Provides the 3-axis gantry platform | README and handover deck |
-| Arduino Mega 2560 | Main machine controller | Report pin map and Mega-only pin usage in code |
-| Raspberry Pi or laptop | Sends serial commands over USB | `Unscrew.py`, README, handover deck |
-| 3 stepper motors | Move X, Y, and Z axes | `STEPPERmotor.cpp` |
-| Stepper drivers and CNC-style shield | Drive the stepper motors from Arduino step and dir pins | Handover deck and pin mapping in code |
-| DC drill motor with encoder | Rotates the screwdriver bit and reports angle/speed | `DCmotor.cpp`, `Encoder.cpp`, project report |
-| DC motor driver | Drives the drill motor from PWM and direction pins | `DCmotor.cpp`, project report |
-| Load cell | Detects contact and unscrewing force changes | `Loadcell.cpp`, handover deck |
-| HX711 amplifier | Reads the load cell | `Loadcell.h` and `Loadcell.cpp` |
-| X, Y, Z end stops | Used for homing | `STEPPERmotor.cpp` |
-| Magnetic bit adapter | Holds or transfers screws after removal | project report and handover deck |
-| Drill chuck and spindle assembly | Mechanical tool head for the screw bit | project report |
+| Frame | Repurposed Ultimaker S5 frame, XY rods, bearings, belts, pulleys, carriage, Z bed and drive | Provides relative XYZ movement. Inspect bed level, play and clearance after tool changes. |
+| Axis drive | 3 stepper axes, CNC shield, stepper drivers and 3 home switches | T2 W10 identifies MOONS’ 17HD2048-14N and TMC2208. T3 W1 reports a change to 1/16 stepping. Verify each axis label, shield revision and jumpers in situ. |
+| Host | Raspberry Pi 4 Model B, USB serial cable, graphical terminal, storage and keyboard input | The [working display setup](ULTIMAKER_S5_TOUCHSCREEN.md) records board revision 1.1. A suitably configured laptop can host the workflow. |
+| Controller | Arduino Mega 2560 with ATmega2560 | Serial parser, switch inputs, motion, spindle and telemetry. The Pi runs the camera and job sequence. |
+| Imaging | USB webcam, stand/pole, saddle clips, screws, LED lighting, purple, blue and orange reference markers | Camera index 0. The team secured the pole and installed lighting inside the frame. Confirm model and capture settings. |
+| Workholding | Drilled plate, wooden L-locator, levelling lid, aluminium slotted clamp bodies, moving jaws and fasteners | Positions the HDD and leaves its lid visible. [Manufacturing record](mechanical/README.md). |
+| Drive and tool | Geared DC motor, dual-channel encoder, motor driver, chuck/coupling, bit and motor holder | T2 W4 lists a 12 V, 131:1, 83 RPM motor. The sensor handover names FIT0185 and DRI0041 (dual 7 A) from the inherited setup. Verify labels after the later coupling work before ordering. |
+| Tool support | Revised carriage, two bearing clamps, retained lower holder, M3 hardware and visible coil springs | [Print guide](../3d%20models/README.md). Installed spring, chuck material and actual travel need confirmation. |
+| Retention | Magnetic pickup at the tool and separate transfer magnet | The host requests operator confirmation at the drop point. Check mounting and screw material. |
+| Feedback | ACS712 5 A Hall current module and spindle encoder | The firmware assumes 185 mV/A. Check zero, polarity and sensor variant before comparing trials. |
+| Display | S5 module, HDMI cable and Pi micro-HDMI adapter | Video and touch use HDMI/DDC. Optional for control. |
+| Bench work | Oscilloscope and current probe, multimeter, pen or marking tip and paper, mock HDD with M6 inserts | Test equipment and test pieces, separate from the installed controller. |
+| Legacy | Physical load cell removed. HX711 amplifier presence unresolved. | [Why this still affects boot](HANDOVER.md). |
+| Power | Pi supply, axis and spindle power paths, lighting supply and isolation | Actual rail ratings, return paths, protection and switching have not been verified. Do not infer supply wiring from a motor rating. |
 
-## Specific Part Names Found In The Archive
+## Controller signals
 
-These exact names appeared in the archived 2025 report:
+```mermaid
+flowchart TD
+    Cam["Webcam"] -->|USB| Pi["Raspberry Pi"]
+    Pi <-->|"HDMI and DDC"| Screen["S5 display"]
+    Pi <-->|"USB serial"| Mega["Mega 2560"]
+    Mega -->|"STEP and DIR"| Shield["CNC shield"]
+    Shield --> Axes["XYZ drivers and motors"]
+    Switches["X, Y, Z switches"] -->|"D9, D10, D11"| Mega
+    Mega -->|"D41, D43, D45"| Bridge["DC motor driver"]
+    Bridge --> Sensor["ACS712 in motor lead"]
+    Sensor --> Motor["Spindle"]
+    Motor --> Encoder["Encoder A and B"]
+    Encoder -->|"D21, D25"| Mega
+    Sensor -->|"OUT to A9"| Mega
+```
 
-| Part | Archive wording |
-| --- | --- |
-| Drill motor | `12V Metal DC Geared Motor with Encoder (131:1, 83RPM, 45Kg.cm)` |
-| Drill motor SKU | `FIT0185` |
-| Motor driver | `2x7A DC Motor Driver` |
-| Motor driver SKU | `DRI0041` |
-| Chuck | `B12 Electric Drill Chuck 1.5-10mm Clamp Taper with 6 mm Connecting Rod Sleeve` |
-| Stepper motors | `MOONS MS17HD` series |
+The lower branch shows signal direction and the measured motor lead. The second motor terminal returns to the other driver output.
 
-These are useful starting references, but still verify the physical hardware in your lab before ordering replacements.
+| Axis | STEP | DIR | End stop | Software scale | Source |
+| --- | --- | --- | --- | --- | --- |
+| X | D2 | D5 | **D9** | 10,000 / 69.5 ≈ 143.885 steps/mm | [STEPPERmotor.cpp](../System%20Integration/main/STEPPERmotor.cpp) |
+| Y | D3 | D6 | **D10** | 10,000 / 69.5 ≈ 143.885 steps/mm | Same |
+| Z | D4 | D7 | D11 | 10,000 / 25.08 ≈ 398.724 steps/mm | Same |
 
-## Controller Pin Map
+The old guide swapped X and Y switch pins. All three use `INPUT_PULLUP`, released HIGH and active LOW. A short can also appear active. Z homes first, then X and Y. Z uses the opposite direction convention in the driver code. The finite-move intervals configured are 10 µs for XY and 33 µs for Z. Command resolution is about 0.00695 mm XY and 0.002508 mm Z per step. These are software conversions, not physical accuracy measurements.
 
-The following pin map is directly supported by the current code.
-
-### Drill motor driver
-
-| Function | Arduino pin | Code location |
+| Mega pin | Other end | How it is used |
 | --- | --- | --- |
-| IN1 | 41 | `DCmotor.cpp` |
-| IN2 | 43 | `DCmotor.cpp` |
-| ENA PWM | 45 | `DCmotor.cpp` |
+| D41, D43 | Motor driver IN1, IN2 | [DCmotor.cpp](../System%20Integration/main/DCmotor.cpp) uses HIGH/LOW for forward, LOW/HIGH for reverse and LOW/LOW for brake. Verify shaft direction on the installed motor. |
+| D45 | Driver ENA | PWM magnitude 0–255. |
+| D21 | Encoder A | [Encoder.cpp](../System%20Integration/main/Encoder.cpp) uses CHANGE interrupts. |
+| D25 | Encoder B | Read alongside A for direction. Firmware scale is 900 counts/revolution. |
+| A9 | ACS712 OUT | [Current.cpp](../System%20Integration/main/Current.cpp) reads a signed current estimate. |
+| A14, A15 | HX711 DOUT, SCK | [Legacy definitions](../System%20Integration/main/Loadcell.h). No physical force feedback in the Python cycle. |
 
-### Encoder
+## Current and display connections
 
-| Function | Arduino pin | Code location |
-| --- | --- | --- |
-| Channel A | 21 | `Encoder.cpp` |
-| Channel B | 25 | `Encoder.cpp` |
+The 2026 sensor notes place the ACS712 in series. Driver output 1 goes to IP+, IP− to motor terminal 1, and terminal 2 returns to driver output 2. The sensing side uses Mega 5 V, GND and A9. Keep this separate from the Pi GPIO. Verify actual orientation before interpreting signed logs. See [calibration and detection](PROBE.md).
 
-### Load cell amplifier
-
-| Function | Arduino pin | Code location |
-| --- | --- | --- |
-| HX711 DOUT | A14 | `Loadcell.h` |
-| HX711 SCK | A15 | `Loadcell.h` |
-
-### Stepper axes and end stops
-
-| Axis | STEP pin | DIR pin | End stop pin | Code location |
-| --- | --- | --- | --- | --- |
-| X | 2 | 5 | 10 | `STEPPERmotor.cpp` |
-| Y | 3 | 6 | 9 | `STEPPERmotor.cpp` |
-| Z | 4 | 7 | 11 | `STEPPERmotor.cpp` |
-
-## Software Components
-
-| Software piece | Purpose | Included in repo |
-| --- | --- | --- |
-| `main.ino` | Main Arduino firmware | Yes |
-| `DCmotor.*` | Drill motor control | Yes |
-| `Encoder.*` | Encoder position and RPM tracking | Yes |
-| `Loadcell.*` | HX711 load-cell wrapper | Yes |
-| `STEPPERmotor.*` | Homing and X/Y/Z motion | Yes |
-| `Unscrew.py` | Sends repeated `UNSCREW` commands over serial | Yes |
-| `HX711` library | External Arduino dependency | No |
-| `MultiStepperLite` library | External Arduino dependency | No |
-| `pyserial` | Python serial library | No |
-
-## What The System Is Not Using Yet
-
-These ideas appear in the archive, but they are not active in the current repo:
-
-- computer vision for automatic screw detection
-- native Raspberry Pi motion control
-- a non-magnetic screw pickup solution
-- a proper screw drop box or chute
-
-## Important Unknowns To Verify In The Lab
-
-The repo and archive do not clearly lock down every detail. Confirm these physically before making changes:
-
-- exact CNC shield model
-- exact stepper driver model
-- exact load-cell model and capacity
-- power supply ratings and wiring
-- final spindle assembly dimensions
-- whether the current machine still matches the 2025 report hardware
-
-## Practical Summary For New Students
-
-If you are standing in front of the machine and wondering what matters most, this is the short version:
-
-- Arduino Mega is the real controller
-- Raspberry Pi is just the command sender
-- stepper motors move the gantry
-- the DC motor spins the screw bit
-- the encoder tells the code how far the drill rotated
-- the load cell helps detect screw contact and release
-- end stops define home position
+The first Pi micro-HDMI output feeds the S5 screen via an adapter. The successful setup exposed I²C adapter 20, expander 0x24, touch 0x38 and light controller 0x60. Those are observed bus addresses. Follow the [touchscreen record](ULTIMAKER_S5_TOUCHSCREEN.md) before reproducing the setup.

@@ -1,85 +1,60 @@
-# Robo-Recycle
+# RoboRecycle · UNSW VIP 2026
 
-Robo-Recycle is an automated screw-removal system for hard drive disassembly. The current build uses a repurposed Ultimaker gantry, an Arduino Mega 2560 for real-time motor control, and a Raspberry Pi or laptop as a serial-command host.
+The 2026 team built a supervised prototype to remove exposed hard-drive lid screws. It positions the screwdriver in two stages.
 
-This documentation refresh was written for new students on 2026-04-14 using:
+1. **Move to the target.** The overhead webcam locates a screw. The Pi converts its image position to millimetres and commands the gantry to that XY point.
+2. **Make microadjustments.** The operator checks the tip over the screw, nudges it in X, Y or Z and checks again closer to the lid. Both the manual and probe workflows include this step.
 
-- the code in this repository
-- the archived handover deck `RoboRecycle_Handover  -  Repaired.pptx`
-- the archived report `Robo-Recycle 2025 Report.docx`
+After the operator confirms seating, the robot runs the removal sequence and visits a magnet. The operator checks release. Repeatable autonomous disassembly remains open.
 
-## Start Here
+> **Before connecting USB or resetting the Mega** read the [startup checks](docs/GETTING_STARTED.md). The firmware can home on reset. The machine has no verified travel envelope in this repository, and a serial acknowledgement does not prove an axis reached home.
 
-If you are new to this project, read these in order:
+## Where to start
 
-1. [Getting started](docs/GETTING_STARTED.md)
-2. [Components and wiring](docs/COMPONENTS_AND_WIRING.md)
-3. [Codebase guide](docs/CODEBASE_GUIDE.md)
+| I want to… | Read |
+| --- | --- |
+| Pick up the project in the lab | [Handover and outstanding evidence](docs/HANDOVER.md) · [Setup and troubleshooting](docs/GETTING_STARTED.md) |
+| Decide what to tackle next | [The 2026 team’s suggestions for 2027](ROADMAP.md#suggestions-from-the-2026-team) |
+| Follow a screw through the robot | [System flow and operator inputs](docs/SYSTEM_FLOWCHART.md) · [Camera calibration](docs/VISION.md) |
+| Trace a wire or identify a component | [Hardware inventory and Mega pin map](docs/COMPONENTS_AND_WIRING.md) · [Pi touchscreen](docs/ULTIMAKER_S5_TOUCHSCREEN.md) |
+| Understand or reproduce the mechanical parts | [Fixture, clamps and tool head](docs/mechanical/README.md) · [S5 carriage print guide](3d%20models/README.md) |
+| Find a file or command | [Repository map](docs/CODEBASE_GUIDE.md) · [Serial protocol](docs/SERIAL_PROTOCOL.md) |
+| See what was measured | [Gantry and current experiments](docs/testing/README.md) · [Probe algorithm](docs/PROBE.md) |
+| Recover design decisions | [2026 weekly record and references](docs/HISTORY.md) · [Next investigations](ROADMAP.md) |
 
-Reference material:
+## Original team documentation
 
-- [Legacy README snapshot](docs/README_LEGACY_2026-04-14.md)
+- [2026 Education Festival poster (PDF)](docs/poster/VIP_Poster_Robo-re-cycle.pdf) shows the annotated robot, clamps, vision results, wiring and oscilloscope capture. [Preview the poster and see what changed after November](docs/poster/README.md).
+- [Hesandi’s vision guide](https://github.com/roborecyclevip/2026_robo_recycle/blob/0f95b3200e0fca732dd8a1f8d60c42bf00aa2165/docs/vision_system_documentation.md) covers training, calibration and detection. [Integration notes](docs/VISION.md) identify the matching files for each checkout.
+- [Sachin’s current-sensor handover](docs/Current_Sensor_Documentation.md) records the investigation. Its proposed software sequence differs from the [final probe behaviour](docs/PROBE.md).
+- [The mechanical team’s original reports](Mechanical%20Documentation/README.md) contain the complete design and manufacturing accounts. The [illustrated guide](docs/mechanical/README.md) indexes the parts and drawings.
 
-## What This Project Currently Does
+## Final implementation
 
-- Homes a 3-axis gantry with end stops
-- Moves the tool head to absolute X/Y/Z positions
-- Rotates a DC drill motor by a requested number of degrees using encoder feedback
-- Logs spindle RPM and motor current, including a five-sample current average
-- Runs a manual-assisted `UNSCREW` routine at a supplied XY position
-- Provides a separate experimental `UNSCREW_ENGAGE` test using RPM drop and current rise
-
-## System Flowchart
-
-![Current workflow and planned RPM/current engagement](docs/images/system_flowchart.svg)
-
-See [the updated flowchart and implementation notes](docs/SYSTEM_FLOWCHART.md). The physical load cell has been removed. The normal removal cycle still uses operator prompts; automatic RPM/current engagement hand-off is planned, not yet integrated.
-
-## High-Level Architecture
+| Positioning the drive | Aligning the screwdriver |
+| --- | --- |
+| ![HDD located against the L-fixture with toe clamps](docs/images/mechanical/clamped.jpg) | ![Carriage and sprung tool assembly above a screw](docs/images/mechanical/assembly.jpg) |
 
 ```mermaid
-flowchart LR
-  Host["Raspberry Pi or laptop"] -->|"USB serial"| Mega["Arduino Mega 2560"]
-  Mega --> Stepper["CNC shield / stepper drivers"]
-  Stepper --> XYZ["X, Y, Z stepper motors"]
-  Mega --> Driver["DC motor driver"]
-  Driver --> Drill["Drill motor with encoder"]
-  Encoder["Spindle encoder / RPM"] --> Mega
-  Current["Motor current sensor"] --> Mega
-  Camera["Overhead camera"] -. "Future automated screw coordinates" .-> Host
-  Mega --> Endstops["X, Y, Z end stops"]
+flowchart TD
+    HDD["HDD against L-fixture and toe clamps"] --> Camera["Webcam and three reference dots"]
+    Camera --> Vision["Pi · find_screws.py"]
+    Vision --> CSV["coordinates.csv in mm"]
+    CSV --> Host["Pi · unscrew_v2.py"]
+    Operator["Operator"] <-->|"align, confirm, release"| Host
+    Host <-->|"USB serial · 115200"| Mega["Mega 2560"]
+    Mega --> Motion["CNC shield and XYZ drivers"]
+    Motion --> Gantry["S5 gantry and bed"]
+    Stops["End stops"] --> Mega
+    Mega --> Driver["DC driver and spindle"]
+    Driver --> Feedback["Encoder and current sensor"]
+    Feedback --> Mega
 ```
 
-## Quick Start
+Run host commands from the repository root. [unscrew_v2.py](unscrew_v2.py) handles manual seating. [unscrew_v2_probe.py](unscrew_v2_probe.py) shares that cycle and adds a stationary load check before the operator confirms. Both use [the same firmware](System%20Integration/main/main.ino). The original [unscrew.py](unscrew.py) drives a separate Arduino routine with different coordinates.
 
-1. Open [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
-2. Install the required Arduino libraries. The main firmware depends on `HX711` and `MultiStepperLite`, which are referenced by the code but not bundled in this repo.
-3. Open `System Integration/main/main.ino` in Arduino IDE and upload it to the Arduino Mega 2560.
-4. Open a serial monitor at `115200` baud and run `HELP`, `HOME`, `RPM`, `READCURRENT`, and `GOTO`.
-5. Check end stops, motor direction, tool clearance and operator prompts before running `UNSCREW` on your hardware.
+The final control cycle is from `69f3752`. The 13 December vision update at `0f95b32` uses root `final_final.pt`. Checkouts at `e7fbf3d` still use `screw_finding/final_final.pt`. [Check the layout](docs/VISION.md) before deploying to the Pi. The carriage guide covers the revised local design. The [handover](docs/HANDOVER.md) distinguishes code behaviour, lab observations and hardware still to verify. Earlier weekly settings are design history.
 
-## Current Status
+## Maintaining the record
 
-This is a partially working lab prototype, not a polished turnkey system.
-
-Known limitations:
-
-- `UNSCREWCHAIN` uses a coordinate list, but contact and release decisions remain manual; it currently continues after a failed screw.
-- Legacy load-cell initialisation and prompt wording remain in firmware even though the physical sensor is removed.
-- Experimental RPM/current thresholds need tuning and do not prove that the bit is seated; the test does not yet trigger automatic reversal or the main removal routine.
-- The screw-retention approach is magnetic, so it may not hold non-magnetic screws.
-- Several files in `Test files/` are older experiments and use different baud rates and command formats from the main system.
-
-## Main Entry Points
-
-- `System Integration/main/main.ino`: main Arduino firmware
-- `System Integration/Unscrew.py`: simple Python script that sends repeated `UNSCREW` commands
-- `Test files/`: older experiments for end stops, force testing, homing, and serial control
-
-## Recommended Reading Order In The Code
-
-1. `System Integration/main/main.ino`
-2. `System Integration/main/STEPPERmotor.cpp`
-3. `System Integration/main/DCmotor.cpp`
-4. `System Integration/main/Encoder.cpp`
-5. `System Integration/main/Loadcell.cpp`
+Preserve contributors’ original reports and wording. Put later corrections and implementation changes on the linked reference pages and diagrams. For a lab result record the date, revision, hardware, workpiece, settings, method, observations and raw data location. Keep original drawings, editable CAD and reports alongside the explanation. Check relative links in a fresh checkout. Keep private chat exports, credentials and local environments out of Git.

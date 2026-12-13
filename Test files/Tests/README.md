@@ -1,18 +1,18 @@
-# What is this directory
-This directory holds all the tests that are ran to draw dots on our Ultimaker S5 Gantry system.
+# Gantry marking tests
 
-# Tests that are ran
-- [gantry_20mm.py](gantry_20mm.py): Draws from (20,20) to (220,220) a dot every 20mm
-- [gantry_10mm.py](gantry_10mm.py): Draws from (20,20) to (220,220) a dot every 10mm
-- [gantry_random.py](gantry_random.py): Draws dots at different random predefined coordinates multiple times to test reliability / stability of results
-- [gantry_random_homing.py](gantry_random_homing.py): The earlier but we try homing as well 
-- [gantry_diff_direction.py](gantry_diff_direction.py): Approaches from boundaries of printer to each coordinate from all 4 directions and attempts to draw a dot. If difference is large
-- TODO: Implement Z axis one
+[Experimental record](../../docs/testing/README.md) · [Startup precautions](../../docs/GETTING_STARTED.md) · [Serial parser](../../docs/SERIAL_PROTOCOL.md)
 
-# Running tests
-To run any individual test, you can either have all the files are executable using `chmod u+rx <file_name>` followed by `./<file_name>`, or run them using `python3 <file_name>`. 
+These scripts drive the physical gantry. They are historical test procedures, separate from the offline C++ simulations. They assume a marking tool, a fixed sheet and a measured paper-contact Z. The 50 mm lift is hard-coded. Check travel limits and clearance with the installed fixture before considering any run.
 
-## Running all tests
-you can use the `python3 gantry_run_all.py` to run all the tests. 
+| Script | Requested pattern |
+| --- | --- |
+| [gantry_20mm.py](gantry_20mm.py) | X and Y from 20 through 200 mm, 20 mm spacing. 100 marks. |
+| [gantry_10mm.py](gantry_10mm.py) | X and Y from 20 through 210 mm, 10 mm spacing. 400 marks. |
+| [gantry_random.py](gantry_random.py) | Five fixed targets repeated five times. |
+| [gantry_random_homing.py](gantry_random_homing.py) | Same 25 marks, with HOME before each mark. |
+| [gantry_diff_direction.py](gantry_diff_direction.py) | Five positions per axis at 20, 60, 100, 140 and 180 mm. Re-home and approach each from four boundary directions at 0 or 220 mm. |
+| [grantry_run_all.py](grantry_run_all.py) | Runs the above sequence on one connection. Requests contact Z once and prompts for sheet changes. The extra **r** in the filename is intentional here. |
 
-The combined test runner is currently `grantry_run_all.py`. It asks for the z coordinate once, uses one serial connection for every test, and waits for paper change confirmation between tests.
+The repeated targets are (35, 70), (75, 190), (120, 110), (165, 45) and (205, 175) mm. The scripts use Python 3, pyserial and [serial_config.py](serial_config.py). Several import readline.
+
+**Compatibility warning.** The grid and direction scripts send some `GOTO` lines with doubled spaces. The final Mega parser looks for the first two separators, so this can shift or zero fields. The scripts sleep briefly and drain available output without waiting for every completion. Verify command formatting and timing offline before using these scripts with the final firmware. The earlier [5 mm script](../gantry_repeat_test.py) has its own hard-coded heights. No physical script is a dry run.
