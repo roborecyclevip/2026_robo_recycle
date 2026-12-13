@@ -64,18 +64,18 @@ T3 W4 records aluminium **stock** of 25 × 25 × 70 mm for the fixed half and 25
 
 ![Carriage assembly for the revision in the print folder](../../3d%20models/assembly_diagram.png)
 
-**Check the revision before printing.** The [print folder](../../3d%20models/README.md) at the 13 December upload still contains the earlier centre body with motor feet and a separate `lower_cap.stl`. The drawing above follows the files in your checkout. The table below describes a later local prototype with a different centre body and `motor_support.stl`. Keep the two sets separate.
+The [revised print set](../../3d%20models/README.md) pairs the centre body with an upper cap and motor support. The [original measurements and videos](carriage/README.md) show why the team separated the two clamping points. The [earlier revision](https://github.com/roborecyclevip/2026_robo_recycle/tree/93040f3c0b7ef2af872225cff0b4ce3e7805cd08/3d%20models) uses motor feet and a separate `lower_cap.stl`. Keep the parts from each revision together.
 
 The revised prototype clamps the measured 17.44 and 13.14 mm sleeves independently, with axes 18 mm apart. Test the bearing and nut coupons before committing to a full assembly. The lower motor holder is retained. Outer mounting locations on the revised support need transfer from the existing hardware.
 
-| Local mesh | Bounding box in millimetres, assuming slicer units | Role |
+| Print file | Bounding box in millimetres, assuming slicer units | Role |
 | --- | --- | --- |
-| `upper_cap.stl` | 48 × 48 × 12.17 | Upper bearing cap |
-| `centre_body.stl` | 48 × 48 × 18 | Shared bearing body |
-| `motor_support.stl` | 105 × 43 × 20 | Lower clamp and revised motor interface |
-| `check_upper_bearing.stl`, `check_lower_bearing.stl`, `check_nut_fit.stl` | Fit coupons | Separate sleeve and fastener checks |
+| [upper_cap.stl](../../3d%20models/upper_cap.stl) | 48 × 48 × 12.17 | Upper bearing cap |
+| [centre_body.stl](../../3d%20models/centre_body.stl) | 48 × 48 × 18 | Shared bearing body |
+| [motor_support.stl](../../3d%20models/motor_support.stl) | 105 × 43 × 20 | Lower clamp and revised motor interface |
+| [check_upper_bearing.stl](../../3d%20models/check_upper_bearing.stl), [check_lower_bearing.stl](../../3d%20models/check_lower_bearing.stl), [check_nut_fit.stl](../../3d%20models/check_nut_fit.stl) | Fit coupons | Separate sleeve and fastener checks |
 
-Dimensions above come from the local mesh extents. A mesh check cannot establish fit or load capacity. The [October CAD commit](https://github.com/roborecyclevip/2026_robo_recycle/tree/28e84c070dee388643d5920d2016d9e27ba66bf7/3d%20models) preserves draft STEP assemblies, parameters and generators, including `independent_clamp_18mm_v2`. Those drafts predate the revised motor support. They are useful for recovering design intent, not interchangeable print sets.
+The bounding boxes come from the STL meshes. A mesh check cannot establish fit or load capacity. The [October CAD commit](https://github.com/roborecyclevip/2026_robo_recycle/tree/28e84c070dee388643d5920d2016d9e27ba66bf7/3d%20models) preserves draft STEP assemblies, parameters and generators, including `independent_clamp_18mm_v2`. Those drafts predate the revised motor support. They are useful for recovering design intent, not interchangeable print sets.
 
 ### Why the head changed
 

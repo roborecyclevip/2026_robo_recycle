@@ -1,2 +1,11 @@
-# Because each system architecture is differe
-./bin/arduino-cli
+# Local Arduino CLI builds
+/bin/arduino-cli
+
+# Local caches and desktop metadata
+__pycache__/
+*.pyc
+.DS_Store
+
+# Saved Teams page and browser assets
+/3d models/saved chat with dimensions.html
+/3d models/saved chat with dimensions_files/

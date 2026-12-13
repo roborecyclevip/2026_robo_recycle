@@ -17,10 +17,13 @@
 
 ## Team handovers
 
+The [project overview](../README.md#original-team-documentation) groups the team’s original material by contributor and subsystem.
+
 | Original contribution | Companion reference |
 | --- | --- |
-| [Screw detection vision system · Hesandi](https://github.com/roborecyclevip/2026_robo_recycle/blob/0f95b3200e0fca732dd8a1f8d60c42bf00aa2165/docs/vision_system_documentation.md) | [Paths, parameters and hardware checks](VISION.md) |
+| [Screw detection vision system · Hesandi](vision_system_documentation.md) | [Paths, parameters and hardware checks](VISION.md) |
 | [Current sensing and screw engagement · Sachin](Current_Sensor_Documentation.md) | [Final probe and differences from the proposal](PROBE.md) |
-| [Fixture and toe-clamp reports · mechanical team](../Mechanical%20Documentation/README.md) | [Illustrated parts guide](mechanical/README.md) |
+| [Fixture and toe-clamp reports · Katherine and Malisha](../Mechanical%20Documentation/README.md) | [Illustrated parts guide](mechanical/README.md) |
+| [Carriage dimensions and videos · Shayyan](mechanical/carriage/README.md) | [Revised print set](../3d%20models/README.md) |
 
 The active pages describe the end-of-year implementation. Earlier reports and the October snapshot are historical references. Use the wiring table and workflow here when they differ from an early slide.

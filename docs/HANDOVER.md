@@ -57,7 +57,7 @@ Tick an item only when the corresponding file or measured answer has been added.
 
 - [ ] Check the [13 December CAD files](../Mechanical%20Documentation/README.md#cad-and-cam) against the installed parts. The jaw, prototype L-fixture and fixture CAM assembly are available. Supply the matching slotted fixed half, lid and drilled plate designs, any missing final machining setups, prototype STLs and as-built fastener and hole dimensions.
 - [ ] Identify the fitted carriage and lower motor holder. Supply matching editable CAD for the revised support, chuck/coupler, spring arrangement and mock HDD. Include material, print settings, spring travel and runout measurement method. The older STEP exports are drafts.
-- [ ] Verify that the revised `motor_support.stl`, centre body, assembly drawing and print guide travel together in the shared checkout. The support was local and untracked at handover review.
+- [ ] Check the [revised carriage parts](mechanical/README.md#carriage-spindle-and-compliance) against the installed assembly. Confirm the fit, fastening and behaviour under load before treating this print revision as validated.
 
 ### Vision · Mahika and Hesandi
 

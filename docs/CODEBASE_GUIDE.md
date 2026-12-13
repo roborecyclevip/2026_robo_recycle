@@ -39,6 +39,7 @@ Keep the host scripts in the root. Python resolves adjacent modules there, but t
 | [tests/engagement](../tests/engagement/) | Native C++ simulations. No robot connection. |
 | [stubs](../tests/engagement/stubs/) and [stubs/util](../tests/engagement/stubs/util/) | Arduino, Stepper and atomic-operation stand-ins used by native tests only. |
 | [docs](README.md) | Current guides plus [mechanics](mechanical/README.md), [testing](testing/README.md) and [weekly history](HISTORY.md). |
+| [docs/mechanical/carriage](mechanical/carriage/README.md) | Annotated measurements of the old housing and two videos explaining the change to independent bearing clamps. |
 | [docs/poster](poster/README.md) | Original Education Festival PDF, preview and notes on changes since 2 November. |
 | [docs/images](images/) | [Mechanical drawings and photos](images/mechanical/) from the reports and [experiment slides](images/testing/) from T2 and T3. |
 | [docs/archive](archive/), [2026-10](archive/2026-10/README.md) and [images](archive/2026-10/images/) | October overview, flowchart and images retained to explain earlier design decisions. Superseded operating values. |
